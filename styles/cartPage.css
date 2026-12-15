@@ -54,3 +54,26 @@
 @media (max-width: 480px) {
   .cart-page-container { padding: 0 16px; }
 }
+
+.cart-page-loading { color: #5D4037; padding: 40px 0; }
+.cart-page-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1.5px solid #EDE4D5;
+  border-radius: 12px;
+  color: #3E2723;
+}
+.cart-page-confirm button {
+  padding: 8px 14px;
+  border: 1.5px solid #3E2723;
+  border-radius: 8px;
+  background: transparent;
+  color: #3E2723;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,4 +1,6 @@
 // app/produtos/[id]/page.tsx
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { products } from '@/data/products';
 import ProductImageGallery from '@/components/product/ProductImageGallery';
 import ProductInfo from '@/components/product/ProductInfo';
@@ -9,13 +11,19 @@ import Footer from '@/components/layout/Footer';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import '@/styles/produtosId.css';
 
+const findProduct = (id: string) => products.find((p) => String(p.id) === id);
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const product = findProduct((await params).id);
+  return product ? { title: product.nome, description: product.descricao.slice(0, 160) } : {};
+}
+
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const productId = parseInt(id);
-  const product = products.find(p => p.id === productId);
+  const product = findProduct(id);
 
   if (!product) {
-    return <div className="not-found">Produto não encontrado 😢</div>;
+    notFound();
   }
 
   const relatedProducts = products
@@ -30,7 +38,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           
           {/* Imagem + Descrição (em mobile a descrição vem depois) */}
           <div className="esquerda">
-            <ProductImageGallery imagens={product.imagens} nome={product.nome} />
+            <ProductImageGallery key={product.id} imagens={product.imagens} nome={product.nome} />
             
             {/* Descrição só aparece aqui no desktop */}
             <div className="description-desktop">
@@ -39,7 +47,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
           
           {/* Detalhes do produto (preço, variações, comprar) */}
-          <ProductInfo product={product} />
+          <ProductInfo key={product.id} product={product} />
 
           {/* Descrição no Mobile - aparece depois dos detalhes */}
           <div className="description-mobile">

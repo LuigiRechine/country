@@ -1,17 +1,22 @@
-import { ShoppingCart } from 'lucide-react';
+import { COMMERCE, type PaymentMethod } from '@/config/commerce';
+import { formatBRL, toCents } from '@/lib/money';
+import { orderTotals, productionTimeLabel } from '@/lib/pricing';
+import { shippingLabel } from '@/lib/shipping';
 import type { CartItem } from '@/types/cart';
 import '@/styles/checkoutSummary.css';
 
 interface CheckoutSummaryProps {
   cart: CartItem[];
-  subtotal: number;
-  frete: number;
-  total: number;
-  isProcessing: boolean;
-  onFinalizar: () => void;
+  subtotalCents: number;
+  paymentMethod: PaymentMethod;
+  formId: string;
+  sentUrl: string | null;
 }
 
-export default function CheckoutSummary({ cart, subtotal, frete, total, isProcessing, onFinalizar }: CheckoutSummaryProps) {
+export default function CheckoutSummary({ cart, subtotalCents, paymentMethod, formId, sentUrl }: CheckoutSummaryProps) {
+  const { discountCents, shipping, totalCents } = orderTotals(subtotalCents, paymentMethod);
+  const production = productionTimeLabel();
+
   return (
     <div className="checkout-summary">
       <h2>Resumo do Pedido</h2>
@@ -20,7 +25,7 @@ export default function CheckoutSummary({ cart, subtotal, frete, total, isProces
         {cart.map((item) => (
           <div key={item.id} className="summary-item">
             <span>{item.nome} ({item.quantidade}x)</span>
-            <span>R$ {(item.preco * item.quantidade).toFixed(2).replace('.', ',')}</span>
+            <span>{formatBRL(toCents(item.preco) * item.quantidade)}</span>
           </div>
         ))}
       </div>
@@ -28,27 +33,40 @@ export default function CheckoutSummary({ cart, subtotal, frete, total, isProces
       <div className="summary-totals">
         <div className="total-line">
           <span>Subtotal</span>
-          <span>R$ {subtotal.toFixed(2).replace('.', ',')}</span>
+          <span>{formatBRL(subtotalCents)}</span>
         </div>
+        {discountCents > 0 && (
+          <div className="total-line">
+            <span>Desconto PIX ({COMMERCE.pixDiscountPercent}%)</span>
+            <span>-{formatBRL(discountCents)}</span>
+          </div>
+        )}
         <div className="total-line">
           <span>Frete</span>
-          <span>R$ {frete.toFixed(2).replace('.', ',')}</span>
+          <span>{shippingLabel(shipping)}</span>
         </div>
         <div className="total-line total-final">
-          <span>Total</span>
-          <span>R$ {total.toFixed(2).replace('.', ',')}</span>
+          <span>{shipping.status === 'pending' ? 'Total sem frete' : 'Total'}</span>
+          <span>{formatBRL(totalCents)}</span>
         </div>
       </div>
 
-      <button 
-        className="finalizar-btn" 
-        onClick={onFinalizar}
-        disabled={isProcessing}
-      >
-        {isProcessing ? 'Processando pagamento...' : 'Confirmar Pedido'}
+      {production && <p className="secure-info">{production}</p>}
+
+      <button type="submit" form={formId} className="finalizar-btn">
+        Enviar pedido pelo WhatsApp
       </button>
 
-      <p className="secure-info">🔒 Pagamento seguro via Estação Country</p>
+      <div className="secure-info" role="status">
+        {sentUrl ? (
+          <>
+            Conclua o envio no WhatsApp. O pedido só vale após a confirmação da loja.{' '}
+            <a href={sentUrl} target="_blank" rel="noopener noreferrer">Abrir WhatsApp novamente</a>
+          </>
+        ) : (
+          'O pedido só vale após a confirmação da loja.'
+        )}
+      </div>
     </div>
   );
 }

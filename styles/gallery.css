@@ -69,3 +69,15 @@
     height: 70px;
   }
 }
+
+.thumbnail-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.thumbnail-button .thumbnail {
+  display: block;
+}

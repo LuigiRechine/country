@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Trash2, Plus, Minus } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import type { CartItem as CartItemType } from '@/types/cart';
+import { formatBRL, toCents } from '@/lib/money';
 import '@/styles/cartItem.css';
 
 interface CartItemProps {
@@ -13,15 +14,8 @@ interface CartItemProps {
 export default function CartItem({ item }: CartItemProps) {
   const { increment, decrement, removeFromCart } = useCart();
 
-  const total = (item.preco * item.quantidade).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-
-  const unitario = item.preco.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
+  const total = formatBRL(toCents(item.preco) * item.quantidade);
+  const unitario = formatBRL(toCents(item.preco));
 
   return (
     <li className="cart-item">

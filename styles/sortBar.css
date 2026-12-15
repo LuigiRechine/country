@@ -63,3 +63,7 @@
 @media (max-width: 900px) {
   .sort-bar-filter-btn { display: flex; }
 }
+
+@media (max-width: 480px) {
+  .sort-bar-right { flex-wrap: wrap; max-width: 100%; }
+}

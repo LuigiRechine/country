@@ -4,6 +4,8 @@
 import { useState } from 'react';
 import type { ProductFilters } from '@/types/filters';
 import type { ProductCategory, ProductGender } from '@/types/product';
+import { products } from '@/data/products';
+import { availableBrands, availableSizes } from '@/lib/catalog';
 import '@/styles/filterSidebar.css';
 
 const CATEGORIAS: ProductCategory[] = [
@@ -21,7 +23,7 @@ const GENEROS: ProductGender[] = [
   'Unissex',
 ];
 
-const MARCAS = ['Wrangler', 'Ariat', "Dock's", 'Goyazes', "Levi's", 'West Dust'];
+const MARCAS = availableBrands(products);
 
 const CORES = [
   { label: 'Preto', valor: '#000000' },
@@ -29,18 +31,19 @@ const CORES = [
   { label: 'Caramelo', valor: '#C68642' },
   { label: 'Azul', valor: '#1E3A8A' },
   { label: 'Branco', valor: '#F5F5F5' },
-];
+].filter(({ valor }) => products.some((p) => p.cores.some((c) => c.toLowerCase() === valor.toLowerCase())));
 
-const TAMANHOS = ['34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44'];
+const TAMANHOS = availableSizes(products);
 
 interface FilterSidebarProps {
   filters: ProductFilters;
   onChange: (filters: ProductFilters) => void;
   isOpen: boolean;
   onClose: () => void;
+  onClear: () => void;
 }
 
-export default function FilterSidebar({ filters, onChange, isOpen, onClose }: FilterSidebarProps) {
+export default function FilterSidebar({ filters, onChange, isOpen, onClose, onClear }: FilterSidebarProps) {
   const [preco, setPreco] = useState(filters.precoMax);
 
   function toggleCategoria(cat: ProductCategory) {
@@ -102,6 +105,7 @@ export default function FilterSidebar({ filters, onChange, isOpen, onClose }: Fi
       cores: [],
       tamanhos: [],
     });
+    onClear();
   }
 
   return (

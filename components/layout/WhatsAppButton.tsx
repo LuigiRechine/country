@@ -1,12 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { whatsappUrl } from '@/lib/whatsapp';
 import '@/styles/WhatsAppButton.css';
-
-// ─── Substitua pelo número oficial da loja ────────────────────────────────────
-const WHATSAPP_NUMBER = '5515981335846'; // ex: 5515999990000
-const WHATSAPP_MESSAGE = 'Olá! Vim pelo site e gostaria de saber mais sobre os produtos.';
-// ─────────────────────────────────────────────────────────────────────────────
 
 export default function WhatsAppButton() {
   const [mounted, setMounted] = useState(false);
@@ -17,7 +13,7 @@ export default function WhatsAppButton() {
     return () => clearTimeout(t);
   }, []);
 
-  const href = `https://wa.me/${5515981335846}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+  const href = whatsappUrl();
 
   return (
     <a

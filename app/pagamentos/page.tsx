@@ -1,15 +1,17 @@
-import Navbar from '@/components/layout/Navbar';
-import PrivacySection from '@/components/privacidade/PrivacySection';
-import Footer from '@/components/layout/Footer';
-import WhatsAppButton from '@/components/layout/WhatsAppButton';
+import type { Metadata } from 'next';
+import InfoPage from '@/components/info/InfoPage';
+import { COMMERCE } from '@/config/commerce';
+
+export const metadata: Metadata = { title: 'Pagamentos' };
 
 export default function Pagamentos() {
-    return (
-        <>
-            <Navbar />
-            <PrivacySection />
-            <Footer />
-            <WhatsAppButton />
-        </>
-    );
+  return (
+    <InfoPage title="Pagamentos">
+      <ul>
+        <li>PIX, com {COMMERCE.pixDiscountPercent}% de desconto nos produtos.</li>
+        <li>Cartão de crédito, em até {COMMERCE.maxCardInstallments}x.</li>
+      </ul>
+      <p>Não aceitamos boleto.</p>
+    </InfoPage>
+  );
 }

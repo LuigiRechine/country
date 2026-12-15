@@ -227,3 +227,14 @@
 .option-group {
   margin-bottom: 20px;
 }
+
+.product-info .breadcrumb a:hover { text-decoration: underline; }
+.option-label { font-weight: 600; margin-bottom: 8px; display: block; color: black; }
+.buy-feedback p { margin: 0; font-weight: 600; }
+.buy-feedback-error { color: #B91C1C; }
+.buy-feedback-ok { color: #2E7D32; }
+.buy-feedback a { text-decoration: underline; }
+.cep-result { color: #333; margin: 0 0 8px; }
+.cep-result:empty { display: none; }
+.cep-result a { text-decoration: underline; }
+.cep-input { min-width: 0; }

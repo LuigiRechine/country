@@ -1,66 +1,81 @@
 'use client';
 
-import { useState } from 'react';
+import { COMMERCE, type PaymentMethod } from '@/config/commerce';
+import { PAYMENT_LABELS, type DeliveryData } from '@/lib/order-message';
 import '@/styles/checkoutForm.css';
 
-export default function CheckoutForm() {
-  const [paymentMethod, setPaymentMethod] = useState<'pix' | 'card' | 'boleto'>('pix');
+interface CheckoutFormProps {
+  id: string;
+  delivery: DeliveryData;
+  paymentMethod: PaymentMethod;
+  onDeliveryChange: (delivery: DeliveryData) => void;
+  onPaymentChange: (method: PaymentMethod) => void;
+  onSubmit: () => void;
+}
+
+const PAYMENT_HINTS: Record<PaymentMethod, string> = {
+  pix: `Desconto de ${COMMERCE.pixDiscountPercent}%`,
+  card: `Até ${COMMERCE.maxCardInstallments}x`,
+};
+
+export default function CheckoutForm({
+  id, delivery, paymentMethod, onDeliveryChange, onPaymentChange, onSubmit,
+}: CheckoutFormProps) {
+  const field = (name: keyof DeliveryData, label: string, autoComplete: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <input
+      type="text"
+      name={name}
+      placeholder={label}
+      aria-label={label}
+      autoComplete={autoComplete}
+      required
+      value={delivery[name]}
+      onChange={(e) => onDeliveryChange({ ...delivery, [name]: e.target.value })}
+      {...extra}
+    />
+  );
 
   return (
-    <div className="checkout-form">
+    <form
+      id={id}
+      className="checkout-form"
+      onSubmit={(e) => { e.preventDefault(); onSubmit(); }}
+    >
       <h2>Endereço de Entrega</h2>
       <div className="form-grid">
-        <input type="text" placeholder="Nome completo" />
-        <input type="text" placeholder="CEP" />
-        <input type="text" placeholder="Rua" />
+        {field('nome', 'Nome completo', 'name', { pattern: '.*\\S.*' })}
+        {field('cep', 'CEP', 'postal-code', { inputMode: 'numeric', pattern: '\\d{5}-?\\d{3}', title: 'CEP com 8 números', maxLength: 9 })}
+        {field('rua', 'Rua', 'address-line1', { pattern: '.*\\S.*' })}
         <div className="form-row">
-          <input type="text" placeholder="Número"/>
-          <input type="text" placeholder="Bairro"  />
+          {field('numero', 'Número', 'address-line2', { pattern: '.*\\S.*' })}
+          {field('bairro', 'Bairro', 'address-level3', { pattern: '.*\\S.*' })}
         </div>
-        <input type="text" placeholder="Cidade"/>
-        <input type="text" placeholder="Estado"/>
+        {field('cidade', 'Cidade', 'address-level2', { pattern: '.*\\S.*' })}
+        {field('estado', 'Estado', 'address-level1', { pattern: '[A-Za-z]{2}', title: 'Sigla do estado, ex.: SP', maxLength: 2 })}
       </div>
 
       <h2>Forma de Pagamento</h2>
-      
+
       <div className="payment-methods">
-        <button
-          type="button"
-          className={`payment-card ${paymentMethod === 'pix' ? 'active' : ''}`}
-          onClick={() => setPaymentMethod('pix')}
-        >
-          <div className="payment-content">
-            <strong>PIX</strong>
-            <span>Desconto de 5%</span>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className={`payment-card ${paymentMethod === 'card' ? 'active' : ''}`}
-          onClick={() => setPaymentMethod('card')}
-        >
-          <div className="payment-content">
-            <strong>Cartão de Crédito</strong>
-            <span>Até 12x sem juros</span>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className={`payment-card ${paymentMethod === 'boleto' ? 'active' : ''}`}
-          onClick={() => setPaymentMethod('boleto')}
-        >
-          <div className="payment-content">
-            <strong>Boleto Bancário</strong>
-            <span>Vencimento em 3 dias</span>
-          </div>
-        </button>
+        {COMMERCE.paymentMethods.map((method) => (
+          <button
+            key={method}
+            type="button"
+            className={`payment-card ${paymentMethod === method ? 'active' : ''}`}
+            onClick={() => onPaymentChange(method)}
+            aria-pressed={paymentMethod === method}
+          >
+            <div className="payment-content">
+              <strong>{PAYMENT_LABELS[method]}</strong>
+              <span>{PAYMENT_HINTS[method]}</span>
+            </div>
+          </button>
+        ))}
       </div>
 
-      {paymentMethod === 'pix' && (
-        <p className="pix-info">O QR Code será gerado após a confirmação do pedido.</p>
-      )}
-    </div>
+      <p className="pix-info">
+        O pagamento online ainda não está disponível. Envie o pedido pelo WhatsApp para combinar o pagamento com a loja.
+      </p>
+    </form>
   );
 }

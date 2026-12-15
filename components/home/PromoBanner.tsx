@@ -1,6 +1,7 @@
 'use client';
 
 import '@/styles/promoBanner.css';
+import { COMMERCE } from '@/config/commerce';
 import { Truck, CreditCard, Award } from 'lucide-react';
 
 const promoItems = [
@@ -17,7 +18,7 @@ const promoItems = [
   {
     icon: <CreditCard size={36} />,
     title: "PARCELAMENTO FACILITADO",
-    description: "Compre em até 10x nos cartões.",
+    description: `Compre em até ${COMMERCE.maxCardInstallments}x no cartão de crédito.`,
   },
 ];
 

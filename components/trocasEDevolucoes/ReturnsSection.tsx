@@ -1,5 +1,7 @@
 'use client';
 
+import { STORE } from '@/config/store';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { RefreshCw, CornerDownLeft, AlertTriangle, FileText, MessageCircle } from 'lucide-react';
 import '@/styles/returnsSection.css';
 
@@ -66,24 +68,16 @@ export default function ReturnsSection() {
 
             <div className="returns-cta-wrap">
               <p>
-                Para solicitar uma troca, utilize nossa Central de Trocas e Devoluções ou entre em contato pelo WhatsApp.
+                Para solicitar uma troca, entre em contato pelo WhatsApp.
               </p>
               <div className="returns-cta-group">
                 <a
-                  href="https://countrystyle.troque.app.br/"
+                  href={whatsappUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="returns-cta-btn returns-cta-btn--primary"
                 >
-                  Central de Trocas e Devoluções
-                </a>
-                <a
-                  href="https://wa.me/5515997586603"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="returns-cta-btn returns-cta-btn--outline"
-                >
-                  WhatsApp (15) 99758-6603
+                  WhatsApp {STORE.whatsapp.display}
                 </a>
               </div>
             </div>
@@ -120,24 +114,16 @@ export default function ReturnsSection() {
 
             <div className="returns-cta-wrap">
               <p>
-                Para iniciar uma devolução, utilize nossa Central de Trocas e Devoluções ou entre em contato pelo WhatsApp.
+                Para iniciar uma devolução, entre em contato pelo WhatsApp.
               </p>
               <div className="returns-cta-group">
                 <a
-                  href="https://countrystyle.troque.app.br/"
+                  href={whatsappUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="returns-cta-btn returns-cta-btn--primary"
                 >
-                  Central de Trocas e Devoluções
-                </a>
-                <a
-                  href="https://wa.me/5515997586603"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="returns-cta-btn returns-cta-btn--outline"
-                >
-                  WhatsApp (15) 99758-6603
+                  WhatsApp {STORE.whatsapp.display}
                 </a>
               </div>
             </div>

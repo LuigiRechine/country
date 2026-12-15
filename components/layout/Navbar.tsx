@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Menu, X, Search, User, ShoppingCart } from 'lucide-react';
+import { Menu, X, User, ShoppingCart } from 'lucide-react';
 import Image from "next/image";
 import { useCart } from '@/context/CartContext';
+import SearchForm from '@/components/layout/SearchForm';
 import '@/styles/navbar.css';
 
 export default function Navbar() {
@@ -39,7 +40,7 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Menu */}
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden lg:flex items-center gap-6 xl:gap-8">
               {navItems.map((item) => (
                 <Link key={item.name} href={item.href} className="nav-link text-lg">
                   {item.name}
@@ -51,23 +52,19 @@ export default function Navbar() {
             <div className="flex items-center gap-4">
 
               {/* Search - Desktop */}
-              <div className="relative hidden sm:block flex items-center">
-                <input
-                  type="text"
-                  placeholder="Buscar produtos..."
-                  className="search-input pl-10 pr-12 py-2.5 w-72 rounded-full text-sm focus:outline-none"
-                />
-                {/* Alterado: de 'top-3' para 'top-1/2 -translate-y-1/2' */}
-                <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-[#D4A017]" size={20} />
-              </div>
+              <SearchForm
+                className="relative hidden lg:block"
+                inputClassName="search-input pl-5 pr-12 py-2.5 w-56 xl:w-72 rounded-full text-sm focus:outline-none"
+                iconClassName="absolute right-4 top-1/2 -translate-y-1/2 text-[#D4A017] cursor-pointer"
+              />
 
               {/* Account */}
-              <Link href="/login" className="account-icon text-[#EDE4D5] hover:text-[#D4A017] p-2">
+              <Link href="/login" aria-label="Minha conta" className="account-icon text-[#EDE4D5] hover:text-[#D4A017] p-2">
                 <User size={24} />
               </Link>
 
               {/* Cart — badge dinâmico */}
-              <Link href="/carrinho" className="cart-icon text-[#EDE4D5] hover:text-[#D4A017] p-2 relative">
+              <Link href="/carrinho" aria-label={`Carrinho (${totalItens} ${totalItens === 1 ? 'item' : 'itens'})`} className="cart-icon text-[#EDE4D5] hover:text-[#D4A017] p-2 relative">
                 <ShoppingCart size={24} />
                 {totalItens > 0 && (
                   <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
@@ -79,8 +76,9 @@ export default function Navbar() {
               {/* Hamburger */}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="md:hidden text-[#EDE4D5] p-2"
+                className="lg:hidden text-[#EDE4D5] p-2"
                 aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+                aria-expanded={isMenuOpen}
               >
                 {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
               </button>
@@ -90,7 +88,7 @@ export default function Navbar() {
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="mobile-menu md:hidden">
+          <div className="mobile-menu lg:hidden">
             <div className="px-6 py-8 flex flex-col gap-6 text-lg">
               {navItems.map((item) => (
                 <Link
@@ -104,15 +102,12 @@ export default function Navbar() {
               ))}
 
               {/* Search Mobile */}
-              <div className="relative pt-4 flex items-center">
-                <input
-                  type="text"
-                  placeholder="Buscar produtos..."
-                  className="search-input w-full pl-10 pr-12 py-3 rounded-full focus:outline-none"
-                />
-                {/* Alterado: de 'top-7' para 'top-[calc(50%+8px)] -translate-y-1/2' para compensar o pt-4 */}
-                <Search className="absolute right-4 top-[calc(50%+8px)] -translate-y-1/2 text-[#D4A017]" size={20} />
-              </div>
+              <SearchForm
+                className="relative pt-4"
+                inputClassName="search-input w-full pl-5 pr-12 py-3 rounded-full focus:outline-none"
+                iconClassName="absolute right-4 top-[calc(50%+8px)] -translate-y-1/2 text-[#D4A017] cursor-pointer"
+                onSearch={() => setIsMenuOpen(false)}
+              />
             </div>
           </div>
         )}

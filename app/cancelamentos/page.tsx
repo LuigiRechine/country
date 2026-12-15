@@ -1,15 +1,13 @@
-import Navbar from '@/components/layout/Navbar';
-import PrivacySection from '@/components/privacidade/PrivacySection';
-import Footer from '@/components/layout/Footer';
-import WhatsAppButton from '@/components/layout/WhatsAppButton';
+import type { Metadata } from 'next';
+import InfoPage from '@/components/info/InfoPage';
+
+export const metadata: Metadata = { title: 'Cancelamentos' };
 
 export default function Cancelamentos() {
-    return (
-        <>
-            <Navbar />
-            <PrivacySection />
-            <Footer />
-            <WhatsAppButton />
-        </>
-    );
+  return (
+    <InfoPage title="Cancelamentos">
+      <p>O texto oficial desta política ainda está sendo preparado.</p>
+      <p>Para dúvidas sobre cancelamentos, fale com a nossa equipe.</p>
+    </InfoPage>
+  );
 }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Foto em breve">
+  <rect width="600" height="600" fill="#EFEBE9"/>
+  <g fill="none" stroke="#A1887F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="220" y="205" width="160" height="130" rx="14"/>
+    <circle cx="265" cy="248" r="13"/>
+    <path d="M230 320l52-48 34 30 24-22 34 34"/>
+  </g>
+  <text x="300" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#5D4037">Foto em breve</text>
+</svg>

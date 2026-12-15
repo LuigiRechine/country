@@ -8,6 +8,9 @@ import Link from 'next/link';
 import { Heart, ShoppingCart, Check } from 'lucide-react';
 import type { Product } from '@/types/product';
 import { useCart } from '@/context/CartContext';
+import { formatBRL, toCents } from '@/lib/money';
+import { installmentsLabel } from '@/lib/pricing';
+import { mainImage } from '@/lib/product-image';
 import '@/styles/productCard.css';
 
 interface ProductCardProps {
@@ -53,7 +56,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <Heart size={18} />
         </button>
         <Image
-          src={product.imagens[0]}
+          src={mainImage(product.imagens)}
           alt={product.nome}
           fill
           className="pc-image"
@@ -74,16 +77,16 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         <div className="pc-preco-wrap">
           <span className="pc-preco">
-            R$ {product.preco.toFixed(2).replace(".", ",")}
+            {formatBRL(toCents(product.preco))}
           </span>
           {product.precoAntigo && (
             <span className="pc-preco-antigo">
-              R$ {product.precoAntigo.toFixed(2).replace(".", ",")}
+              {formatBRL(toCents(product.precoAntigo))}
             </span>
           )}
         </div>
 
-        <p className="pc-parcelas">{product.parcelas}</p>
+        <p className="pc-parcelas">{installmentsLabel()}</p>
 
         <div className="pc-cores" aria-label="Cores disponíveis">
           {product.cores.map((cor, i) => (

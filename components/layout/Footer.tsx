@@ -2,20 +2,19 @@
 
 import Link from 'next/link';
 import '@/styles/Footer.css';
+import { STORE } from '@/config/store';
+import { whatsappUrl } from '@/lib/whatsapp';
 import Image from "next/image";
 import { usePathname, useRouter } from 'next/navigation';
 
 // ─── Dados editáveis ──────────────────────────────────────────────────────────
-const WHATSAPP_NUMBER = '5515981335846'; // ex: 5515999990000
-const WHATSAPP_MESSAGE = 'Olá! Vim pelo site e gostaria de saber mais sobre os produtos.';
-
 const footerData = {
   descricao:
     'Há mais de uma década levando o melhor do universo country para todo o Brasil.',
   redes: [
-    { nome: 'Instagram', href: 'https://instagram.com/estacao.country', icone: 'IG' },
-    { nome: 'Facebook', href: 'https://www.facebook.com/100064565327834', icone: 'FB' },
-    { nome: 'WhatsApp', href: `https://wa.me/${5515981335846}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`, icone: 'WA' },
+    { nome: 'Instagram', href: STORE.social.footer.instagram, icone: 'IG' },
+    { nome: 'Facebook', href: STORE.social.footer.facebook, icone: 'FB' },
+    { nome: 'WhatsApp', href: whatsappUrl(), icone: 'WA' },
   ],
   institucional: [
     { label: 'Sobre Nós', href: '/#sobre' },
@@ -39,9 +38,9 @@ const footerData = {
     { label: 'Masculino', href: '/produtos?genero=Masculino' },
   ],
   atendimento: {
-    telefone: '(15) 3527-7550',
-    whatsapp: '(15) 9 8133-5846',
-    email: 'estacaodamoda.itape@gmail.com',
+    telefone: STORE.phone.display,
+    whatsapp: STORE.whatsapp.display,
+    email: STORE.email,
     horario: 'Seg–Sex: 9h às 18h\nSáb: 9h às 16h30',
   },
   pagamentos: [
@@ -155,7 +154,7 @@ export default function Footer() {
             <li>
               <span className="footer-contact-label">WhatsApp</span>
               <a
-                href={`https://wa.me/55SEUNUMERO`}
+                href={whatsappUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-contact-value footer-contact-link"

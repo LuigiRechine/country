@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 // app/carrinho/page.tsx
 
 import Navbar from '@/components/layout/Navbar';
@@ -14,7 +15,9 @@ import { Trash2 } from 'lucide-react';
 import '@/styles/cartPage.css';
 
 export default function CarrinhoPage() {
-  const { items, clearCart } = useCart();
+  const { items, clearCart, hydrated } = useCart();
+
+  const [confirmClear, setConfirmClear] = useState(false);
 
   return (
     <>
@@ -35,7 +38,7 @@ export default function CarrinhoPage() {
             {items.length > 0 && (
               <button
                 className="cart-page-clear"
-                onClick={clearCart}
+                onClick={() => setConfirmClear(true)}
                 aria-label="Esvaziar carrinho"
               >
                 <Trash2 size={15} strokeWidth={1.8} />
@@ -44,7 +47,17 @@ export default function CarrinhoPage() {
             )}
           </header>
 
-          {items.length === 0 ? (
+          {confirmClear && items.length > 0 && (
+            <div className="cart-page-confirm" role="alertdialog" aria-label="Confirmar esvaziamento do carrinho">
+              <span>Remover todos os itens do carrinho?</span>
+              <button type="button" onClick={() => { clearCart(); setConfirmClear(false); }}>Sim, esvaziar</button>
+              <button type="button" onClick={() => setConfirmClear(false)}>Cancelar</button>
+            </div>
+          )}
+
+          {!hydrated ? (
+            <p className="cart-page-loading" role="status">Carregando carrinho…</p>
+          ) : items.length === 0 ? (
             <EmptyCart />
           ) : (
             <div className="cart-layout">

@@ -239,3 +239,12 @@
     gap: 12px;
   }
 }
+
+/* E-mail longo não pode alargar a página em telas estreitas */
+.contact-item-body { min-width: 0; }
+.contact-item-value { overflow-wrap: anywhere; }
+
+@media (max-width: 360px) {
+  .contact-container { padding: 0 16px; }
+  .contact-card { padding: 24px 16px; }
+}

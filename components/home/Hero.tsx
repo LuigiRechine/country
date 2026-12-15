@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { COMMERCE } from '@/config/commerce';
 import '@/styles/hero.css';
 
 export default function Hero() {
@@ -46,8 +47,8 @@ export default function Hero() {
 
         {/* Benefícios */}
         <p className="hero-benefits">
-          <span>✓ Frete Grátis acima de R$ 399</span>
-          <span>✓ Parcelamento em até 6x</span>
+          <span>✓ Frete Grátis a partir de R$ {COMMERCE.freeShippingThresholdCents / 100}</span>
+          <span>✓ Parcelamento em até {COMMERCE.maxCardInstallments}x</span>
         </p>
       </div>
     </section>

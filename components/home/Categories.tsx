@@ -17,7 +17,7 @@ const categorias: Category[] = [
   { id: 3, nome: 'Camisas',   imagem: '/camisas.png',   href: '/produtos?categoria=Camisas' },
   { id: 4, nome: 'Calças',    imagem: '/calcas.jpg',    href: '/produtos?categoria=Calças' },
   { id: 5, nome: 'Cintos',    imagem: '/cintos.png',    href: '/produtos?categoria=Cintos' },
-  { id: 6, nome: 'Acessorios',    imagem: '/acessorios.png',    href: '/produtos?categoria=Acessórios' },
+  { id: 6, nome: 'Acessórios',    imagem: '/acessorios.png',    href: '/produtos?categoria=Acessórios' },
   { id: 7, nome: 'Feminino',  imagem: '/feminino.jpg',  href: '/produtos?genero=Feminino' },
   { id: 8, nome: 'Masculino', imagem: '/masculino.jpg', href: '/produtos?genero=Masculino' },
 ];

@@ -3,23 +3,19 @@
 import Link from 'next/link';
 import { ShieldCheck, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { COMMERCE } from '@/config/commerce';
+import { formatBRL } from '@/lib/money';
+import { installmentsLabel, orderTotals } from '@/lib/pricing';
+import { remainingForFreeShipping, shippingLabel } from '@/lib/shipping';
 import '@/styles/cartSummary.css';
 
-const FRETE_GRATIS_ACIMA = 399;
-const FRETE_MOCK = 29.90;
-
 export default function CartSummary() {
-  const { subtotal, totalItens } = useCart();
+  const { subtotalCents, totalItens } = useCart();
 
-  const freteGratis = subtotal >= FRETE_GRATIS_ACIMA;
-  const frete = freteGratis ? 0 : FRETE_MOCK;
-  const total = subtotal + frete;
-  const faltaParaFreteGratis = FRETE_GRATIS_ACIMA - subtotal;
-  const progressoPct = Math.min((subtotal / FRETE_GRATIS_ACIMA) * 100, 100);
-
-  function fmt(val: number) {
-    return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  }
+  const { shipping, totalCents } = orderTotals(subtotalCents);
+  const freteGratis = shipping.status === 'free';
+  const faltaParaFreteGratis = remainingForFreeShipping(subtotalCents);
+  const progressoPct = Math.min((subtotalCents / COMMERCE.freeShippingThresholdCents) * 100, 100);
 
   return (
     <aside className="cart-summary">
@@ -40,7 +36,7 @@ export default function CartSummary() {
           </p>
         ) : (
           <p className="cart-summary-frete-msg">
-            Faltam <strong>{fmt(faltaParaFreteGratis)}</strong> para frete grátis
+            Faltam <strong>{formatBRL(faltaParaFreteGratis)}</strong> para frete grátis
           </p>
         )}
       </div>
@@ -49,21 +45,21 @@ export default function CartSummary() {
       <div className="cart-summary-rows">
         <div className="cart-summary-row">
           <span>Subtotal ({totalItens} {totalItens === 1 ? 'item' : 'itens'})</span>
-          <span>{fmt(subtotal)}</span>
+          <span>{formatBRL(subtotalCents)}</span>
         </div>
         <div className="cart-summary-row">
           <span>Frete</span>
           <span className={freteGratis ? 'cart-summary-gratis' : ''}>
-            {freteGratis ? 'Grátis' : fmt(frete)}
+            {shippingLabel(shipping)}
           </span>
         </div>
         <div className="cart-summary-divider" />
         <div className="cart-summary-row cart-summary-row--total">
-          <span>Total</span>
-          <span>{fmt(total)}</span>
+          <span>{shipping.status === 'pending' ? 'Total sem frete' : 'Total'}</span>
+          <span>{formatBRL(totalCents)}</span>
         </div>
         <p className="cart-summary-parcelas">
-          ou em até 10x sem juros
+          {COMMERCE.pixDiscountPercent}% de desconto nos produtos no PIX, ou {installmentsLabel()}
         </p>
       </div>
 

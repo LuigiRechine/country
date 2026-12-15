@@ -2,6 +2,8 @@
 
 import { MessageCircle, Phone, Mail, MapPin, Clock } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { STORE } from '@/config/store';
+import { whatsappUrl } from '@/lib/whatsapp';
 import '@/styles/contactSection.css';
 
 interface Contato {
@@ -16,22 +18,22 @@ const contatos: Contato[] = [
   {
     Icone: MessageCircle,
     titulo: 'WhatsApp',
-    valor: '(15) 9 8133-5846',
-    href: 'https://wa.me/5515981335846',
+    valor: STORE.whatsapp.display,
+    href: whatsappUrl(),
     externo: true,
   },
   {
     Icone: Phone,
     titulo: 'Telefone',
-    valor: '(15) 3527-7550',
-    href: 'tel:+551535277550',
+    valor: STORE.phone.display,
+    href: STORE.phone.href,
     externo: false,
   },
   {
     Icone: Mail,
     titulo: 'E-mail',
-    valor: 'estacaodamoda.itape@gmail.com',
-    href: 'mailto:estacaodamoda.itape@gmail.com',
+    valor: STORE.email,
+    href: `mailto:${STORE.email}`,
     externo: false,
   },
   {
@@ -53,7 +55,7 @@ const contatos: Contato[] = [
 const redes = [
   {
     nome: 'Instagram',
-    href: 'https://instagram.com/estacaocountry',
+    href: STORE.social.contactPage.instagram,
     svg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
@@ -64,7 +66,7 @@ const redes = [
   },
   {
     nome: 'Facebook',
-    href: 'https://facebook.com/estacaocountry',
+    href: STORE.social.contactPage.facebook,
     svg: (
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>

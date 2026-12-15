@@ -3,7 +3,7 @@
 // app/produtos/page.tsx
 
 import { useState, useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';    // ← novo
+import { useRouter, useSearchParams } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
@@ -13,6 +13,7 @@ import SortBar from '@/components/products/SortBar';
 import ProductGrid from '@/components/products/ProductGrid';
 import Pagination from '@/components/products/Pagination';
 import { products as allProducts } from '@/data/products';
+import { filterProducts, sortProducts } from '@/lib/catalog';
 import type { ProductFilters, SortOption } from '@/types/filters';
 import '@/styles/productsPage.css';
 
@@ -32,65 +33,50 @@ const INITIAL_FILTERS: ProductFilters = {
 };
 
 
-export default function ProdutosPage() {
+export default function ProdutosClient() {
+  // A chave reinicia filtros, ordenação e página quando a navegação muda a URL.
+  const searchParams = useSearchParams();
+  return <Catalogo key={searchParams.toString()} />;
+}
 
-  const searchParams = useSearchParams();                    // ← novo
-  const generoParam = searchParams.get('genero');         // ← novo
-  const categoriaParam = searchParams.get('categoria');     // ← novo
-  const marcaParam = searchParams.get('marca');          // ← novo
+function Catalogo() {
+  const searchParams = useSearchParams();
+  const generoParam = searchParams.get('genero');
+  const categoriaParam = searchParams.get('categoria');
+  const marcaParam = searchParams.get('marca');
+  const buscaParam = searchParams.get('busca');
+  const destaqueParam = searchParams.get('destaque');
 
   const [filters, setFilters] = useState<ProductFilters>(INITIAL_FILTERS);
   const [sort, setSort] = useState<SortOption>('mais-vendidos');
   const [page, setPage] = useState(1);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const router = useRouter();
 
   // ── Filtragem ──────────────────────────────────────────────────────────────
-  const filtered = useMemo(() => {
-    return allProducts.filter((p) => {
-      // Filtros da URL (Navbar)
-      if (generoParam && p.genero !== generoParam) return false;       // ← novo
-      if (categoriaParam && p.categoria !== categoriaParam) return false; // ← novo
-      if (marcaParam && p.marca !== marcaParam) return false;          // ← novo
-
-      if (filters.generos.length > 0 && !filters.generos.includes(p.genero)) return false;
-
-      // Filtros da sidebar
-      if (filters.categorias.length > 0 && !filters.categorias.includes(p.categoria)) return false;
-      if (filters.marcas.length > 0 && !filters.marcas.includes(p.marca)) return false;
-      if (p.preco > filters.precoMax) return false;
-      if (filters.cores.length > 0 && !p.cores.some((c) => filters.cores.includes(c))) return false;
-      if (filters.tamanhos.length > 0 && !p.tamanhos.some((t) => filters.tamanhos.includes(t))) return false; // ← novo
-      return true;
-    });
-  }, [filters, generoParam, categoriaParam, marcaParam]);
-
-  const destaqueParam = searchParams.get('destaque');
+  const filtered = useMemo(
+    () => filterProducts(allProducts, filters, {
+      genero: generoParam,
+      categoria: categoriaParam,
+      marca: marcaParam,
+      busca: buscaParam,
+      destaque: destaqueParam,
+    }),
+    [filters, generoParam, categoriaParam, marcaParam, buscaParam, destaqueParam],
+  );
 
   // ── Título dinâmico baseado na URL ─────────────────────────────────────────
   const pageTitle = useMemo(() => {
-    if (destaqueParam === 'mais-vendidos') return 'Mais Vendidos';   // ← novo
+    if (buscaParam) return `Busca: ${buscaParam}`;
+    if (destaqueParam === 'mais-vendidos') return 'Mais Vendidos';
     if (generoParam && categoriaParam) return `${categoriaParam} ${generoParam}`;
     if (generoParam) return `Produtos ${generoParam}`;
     if (categoriaParam) return categoriaParam;
     return 'Todos os Produtos';
-  }, [destaqueParam, generoParam, categoriaParam]);
+  }, [buscaParam, destaqueParam, generoParam, categoriaParam]);
 
   // ── Ordenação ──────────────────────────────────────────────────────────────
-  const sorted = useMemo(() => {
-    const arr = [...filtered];
-    switch (sort) {
-      case 'menor-preco': return arr.sort((a, b) => a.preco - b.preco);
-      case 'maior-preco': return arr.sort((a, b) => b.preco - a.preco);
-      case 'mais-recentes': return arr.sort((a, b) => b.id - a.id);
-      case 'maior-desconto': return arr.sort((a, b) => {
-        const da = a.precoAntigo ? ((a.precoAntigo - a.preco) / a.precoAntigo) : 0;
-        const db = b.precoAntigo ? ((b.precoAntigo - b.preco) / b.precoAntigo) : 0;
-        return db - da;
-      });
-      case 'a-z': return arr.sort((a, b) => a.nome.localeCompare(b.nome));
-      default: return arr.sort((a, b) => b.avaliacao - a.avaliacao);
-    }
-  }, [filtered, sort]);
+  const sorted = useMemo(() => sortProducts(filtered, sort), [filtered, sort]);
 
   // ── Paginação ──────────────────────────────────────────────────────────────
   const totalPages = Math.max(1, Math.ceil(sorted.length / PRODUCTS_PER_PAGE));
@@ -133,6 +119,7 @@ export default function ProdutosPage() {
               onChange={handleFiltersChange}
               isOpen={sidebarOpen}
               onClose={() => setSidebarOpen(false)}
+              onClear={() => { if (searchParams.toString()) router.push('/produtos'); }}
             />
 
             <div className="products-main">
