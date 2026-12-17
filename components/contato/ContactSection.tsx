@@ -2,7 +2,7 @@
 
 import { MessageCircle, Phone, Mail, MapPin, Clock } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { STORE } from '@/config/store';
+import { STORE, addressLines } from '@/config/store';
 import { whatsappUrl } from '@/lib/whatsapp';
 import '@/styles/contactSection.css';
 
@@ -39,14 +39,14 @@ const contatos: Contato[] = [
   {
     Icone: MapPin,
     titulo: 'Endereço',
-    valor: 'Rua Barbosa Franco, Nº 97\nCentro, Itapetininga – SP, 18200-170',
-    href: 'https://maps.google.com/?q=Rua+Barbosa+Franco+97+Itapetininga+SP',
+    valor: addressLines().join('\n'),
+    href: `https://maps.google.com/?q=${encodeURIComponent(`${STORE.address.street} ${STORE.address.number} ${STORE.address.city} ${STORE.address.state}`)}`,
     externo: true,
   },
   {
     Icone: Clock,
     titulo: 'Horários de Atendimento',
-    valor: 'Segunda à sexta-feira, das 9h00 às 18h00\nSábado, das 9h00 às 16h30',
+    valor: STORE.hours.long.join('\n'),
     href: null,
     externo: false,
   },
@@ -55,7 +55,7 @@ const contatos: Contato[] = [
 const redes = [
   {
     nome: 'Instagram',
-    href: STORE.social.contactPage.instagram,
+    href: STORE.social.instagram,
     svg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
@@ -66,7 +66,7 @@ const redes = [
   },
   {
     nome: 'Facebook',
-    href: STORE.social.contactPage.facebook,
+    href: STORE.social.facebook,
     svg: (
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
@@ -76,6 +76,9 @@ const redes = [
 ];
 
 export default function ContactSection() {
+  // Perfis ainda não confirmados pela loja não são exibidos.
+  const redesAtivas = redes.filter((rede) => rede.href !== null);
+
   return (
     <section className="contact-section">
       <div className="contact-container">
@@ -134,23 +137,25 @@ export default function ContactSection() {
           </ul>
 
           {/* Divisor + redes sociais */}
-          <div className="contact-socials-wrap">
-            <span className="contact-socials-label">Nos siga nas redes</span>
-            <div className="contact-socials">
-              {redes.map((rede) => (
-                <a
-                  key={rede.nome}
-                  href={rede.href}
-                  className="contact-social-btn"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={rede.nome}
-                >
-                  {rede.svg}
-                </a>
-              ))}
+          {redesAtivas.length > 0 && (
+            <div className="contact-socials-wrap">
+              <span className="contact-socials-label">Nos siga nas redes</span>
+              <div className="contact-socials">
+                {redesAtivas.map((rede) => (
+                  <a
+                    key={rede.nome}
+                    href={rede.href ?? undefined}
+                    className="contact-social-btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={rede.nome}
+                  >
+                    {rede.svg}
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
         </div>
       </div>

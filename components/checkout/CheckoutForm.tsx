@@ -1,58 +1,71 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import AddressForm, { type AddressDto } from '@/components/account/AddressForm';
 import { COMMERCE, type PaymentMethod } from '@/config/commerce';
-import { PAYMENT_LABELS, type DeliveryData } from '@/lib/order-message';
+import { formatCep } from '@/lib/format';
 import '@/styles/checkoutForm.css';
 
 interface CheckoutFormProps {
   id: string;
-  delivery: DeliveryData;
+  userName: string;
+  addresses: AddressDto[];
+  addressId: string;
   paymentMethod: PaymentMethod;
-  onDeliveryChange: (delivery: DeliveryData) => void;
+  installments: number;
+  onAddressChange: (id: string) => void;
   onPaymentChange: (method: PaymentMethod) => void;
+  onInstallmentsChange: (n: number) => void;
   onSubmit: () => void;
 }
 
-const PAYMENT_HINTS: Record<PaymentMethod, string> = {
-  pix: `Desconto de ${COMMERCE.pixDiscountPercent}%`,
-  card: `Até ${COMMERCE.maxCardInstallments}x`,
+const PAYMENT_LABEL: Record<PaymentMethod, { title: string; hint: string }> = {
+  pix: { title: 'PIX', hint: `Desconto de ${COMMERCE.pixDiscountPercent}%` },
+  card: { title: 'Cartão de crédito', hint: `Até ${COMMERCE.maxCardInstallments}x` },
 };
 
 export default function CheckoutForm({
-  id, delivery, paymentMethod, onDeliveryChange, onPaymentChange, onSubmit,
+  id, userName, addresses, addressId, paymentMethod, installments,
+  onAddressChange, onPaymentChange, onInstallmentsChange, onSubmit,
 }: CheckoutFormProps) {
-  const field = (name: keyof DeliveryData, label: string, autoComplete: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <input
-      type="text"
-      name={name}
-      placeholder={label}
-      aria-label={label}
-      autoComplete={autoComplete}
-      required
-      value={delivery[name]}
-      onChange={(e) => onDeliveryChange({ ...delivery, [name]: e.target.value })}
-      {...extra}
-    />
-  );
+  const [adding, setAdding] = useState(false);
+
+  // Garante um endereço selecionado válido (o padrão, ou o primeiro).
+  useEffect(() => {
+    if (addresses.length && !addresses.some((a) => a.id === addressId)) {
+      onAddressChange((addresses.find((a) => a.isDefault) ?? addresses[0]).id);
+    }
+  }, [addresses, addressId, onAddressChange]);
 
   return (
-    <form
-      id={id}
-      className="checkout-form"
-      onSubmit={(e) => { e.preventDefault(); onSubmit(); }}
-    >
+    <form id={id} className="checkout-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
       <h2>Endereço de Entrega</h2>
-      <div className="form-grid">
-        {field('nome', 'Nome completo', 'name', { pattern: '.*\\S.*' })}
-        {field('cep', 'CEP', 'postal-code', { inputMode: 'numeric', pattern: '\\d{5}-?\\d{3}', title: 'CEP com 8 números', maxLength: 9 })}
-        {field('rua', 'Rua', 'address-line1', { pattern: '.*\\S.*' })}
-        <div className="form-row">
-          {field('numero', 'Número', 'address-line2', { pattern: '.*\\S.*' })}
-          {field('bairro', 'Bairro', 'address-level3', { pattern: '.*\\S.*' })}
+
+      {addresses.length > 0 && (
+        <div className="address-options" role="radiogroup" aria-label="Endereço de entrega">
+          {addresses.map((a) => (
+            <label key={a.id} className={`address-option ${addressId === a.id ? 'active' : ''}`}>
+              <input type="radio" name="address" value={a.id} checked={addressId === a.id} onChange={() => onAddressChange(a.id)} />
+              <span>
+                <strong>{a.label || a.recipient}</strong>
+                <span>{a.recipient}</span>
+                <span>{a.street}, {a.number}{a.complement ? ` – ${a.complement}` : ''} – {a.district}</span>
+                <span>{a.city}/{a.state} • CEP {formatCep(a.cep)}</span>
+              </span>
+            </label>
+          ))}
         </div>
-        {field('cidade', 'Cidade', 'address-level2', { pattern: '.*\\S.*' })}
-        {field('estado', 'Estado', 'address-level1', { pattern: '[A-Za-z]{2}', title: 'Sigla do estado, ex.: SP', maxLength: 2 })}
-      </div>
+      )}
+
+      {adding || addresses.length === 0 ? (
+        <AddressForm defaultRecipient={userName} onSaved={() => setAdding(false)} onCancel={addresses.length ? () => setAdding(false) : undefined} />
+      ) : (
+        <p className="checkout-address-links">
+          <button type="button" className="ghost-btn" onClick={() => setAdding(true)}>Usar outro endereço</button>{' '}
+          <Link href="/minha-conta?aba=enderecos" className="auth-link">Gerenciar endereços</Link>
+        </p>
+      )}
 
       <h2>Forma de Pagamento</h2>
 
@@ -66,15 +79,26 @@ export default function CheckoutForm({
             aria-pressed={paymentMethod === method}
           >
             <div className="payment-content">
-              <strong>{PAYMENT_LABELS[method]}</strong>
-              <span>{PAYMENT_HINTS[method]}</span>
+              <strong>{PAYMENT_LABEL[method].title}</strong>
+              <span>{PAYMENT_LABEL[method].hint}</span>
             </div>
           </button>
         ))}
       </div>
 
+      {paymentMethod === 'card' && (
+        <label className="installments-row">
+          Parcelas desejadas
+          <select value={installments} onChange={(e) => onInstallmentsChange(Number(e.target.value))}>
+            {Array.from({ length: COMMERCE.maxCardInstallments }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>{n}x</option>
+            ))}
+          </select>
+        </label>
+      )}
+
       <p className="pix-info">
-        O pagamento online ainda não está disponível. Envie o pedido pelo WhatsApp para combinar o pagamento com a loja.
+        O pagamento online ainda não está disponível. Depois de registrar o pedido, combine o pagamento com a loja pelo WhatsApp.
       </p>
     </form>
   );

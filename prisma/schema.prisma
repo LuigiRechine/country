@@ -1,0 +1,482 @@
+// Modelagem do banco da Estação Country.
+//
+// Convenções:
+//  - Valores monetários SEMPRE em centavos (Int). Nunca Float/Decimal.
+//  - O ERP da loja física é a fonte oficial do estoque: as colunas `erp*` guardam apenas
+//    o último retrato informado por ele e nunca são tratadas como verdade definitiva.
+//  - Pedido, pagamento e integração com o ERP têm status SEPARADOS.
+//  - Os produtos mantêm o mesmo `id` numérico do catálogo atual (data/products.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductGender {
+  MASCULINO
+  FEMININO
+  UNISSEX
+}
+
+enum ProductTag {
+  NOVO
+  OFERTA
+  MAIS_VENDIDO
+}
+
+/// UNKNOWN = o ERP ainda não informou. Não é "esgotado": a loja segue vendendo.
+enum StockAvailability {
+  UNKNOWN
+  IN_STOCK
+  OUT_OF_STOCK
+}
+
+enum StockMovementKind {
+  ERP_SNAPSHOT
+  ERP_ADJUSTMENT
+  SITE_ORDER_PLACED
+  SITE_ORDER_CANCELLED
+}
+
+enum StockMovementSource {
+  ERP
+  SITE
+  MANUAL
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+}
+
+enum PaymentStatus {
+  PENDING
+  IN_PROCESS
+  APPROVED
+  REJECTED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  /// Pagamento combinado diretamente com a loja (fluxo provisório pelo WhatsApp).
+  MANUAL
+  MERCADO_PAGO
+}
+
+enum ErpSyncStatus {
+  NOT_SENT
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum ShippingQuoteStatus {
+  FREE
+  PAID
+  PENDING_QUOTE
+}
+
+enum OrderEventSource {
+  SITE
+  CUSTOMER
+  PAYMENT
+  ERP
+  SYSTEM
+}
+
+enum ErpOperation {
+  LIST_PRODUCTS
+  GET_STOCK
+  CREATE_ORDER
+  GET_ORDER
+  UPDATE_ORDER
+  CANCEL_ORDER
+  INBOUND_EVENT
+}
+
+enum ErpOperationOutcome {
+  SUCCESS
+  NOT_CONNECTED
+  REJECTED
+  FAILED
+  INVALID_REQUEST
+}
+
+// ─── Usuários e autenticação ─────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  /// Sempre em minúsculas.
+  email        String   @unique
+  /// Hash scrypt no formato `scrypt$N$r$p$salt$hash`. Nunca a senha.
+  passwordHash String
+  phone        String?
+  role         UserRole @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  addresses Address[]
+  sessions  Session[]
+  orders    Order[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  /// SHA-256 do token do cookie. O token em si nunca é gravado.
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Controle de tentativas (login/cadastro) por chave anonimizada (hash).
+model AuthThrottle {
+  key         String    @id
+  count       Int       @default(0)
+  windowStart DateTime  @default(now())
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  userId     String
+  label      String?
+  recipient  String
+  cep        String
+  street     String
+  number     String
+  complement String?
+  district   String
+  city       String
+  state      String
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@index([userId])
+}
+
+// ─── Catálogo ────────────────────────────────────────────────────────────────
+
+model Brand {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  slug     String    @unique
+  products Product[]
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  slug     String    @unique
+  products Product[]
+}
+
+model Product {
+  /// Mesmo id numérico usado nas URLs (/produtos/1) e no carrinho do catálogo atual.
+  id            Int           @id @default(autoincrement())
+  slug          String        @unique
+  name          String
+  description   String
+  brandId       Int
+  categoryId    Int
+  gender        ProductGender
+  priceCents    Int
+  oldPriceCents Int?
+  /// Valor fixo herdado do catálogo estático (não é avaliação real de clientes).
+  rating        Float?
+  tag           ProductTag?
+  active        Boolean       @default(true)
+
+  /// Identificação do produto no ERP (preenchida na integração).
+  erpProductId String?   @unique
+  /// Campos adicionais do ERP, no formato que o adaptador real definir.
+  erpData      Json?
+  erpSyncedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  brand      Brand            @relation(fields: [brandId], references: [id])
+  category   Category         @relation(fields: [categoryId], references: [id])
+  images     ProductImage[]
+  variants   ProductVariant[]
+  orderItems OrderItem[]
+
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([active])
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  url       String
+  alt       String?
+  position  Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, position])
+}
+
+model ProductVariant {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  /// Cor como no catálogo atual (código hexadecimal).
+  color     String
+  size      String
+  /// Código interno único da variação.
+  sku       String  @unique
+  active    Boolean @default(true)
+
+  /// Disponibilidade e quantidade são um RETRATO do ERP, que continua sendo a fonte oficial.
+  availability StockAvailability @default(UNKNOWN)
+  erpQuantity  Int?
+  erpVariantId String?           @unique
+  erpSyncedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  movements  StockMovement[]
+  orderItems OrderItem[]
+
+  @@unique([productId, color, size])
+}
+
+/// Histórico de movimentações. Registros SITE_* são apenas informativos: não alteram o
+/// estoque do ERP. Somente os registros ERP_* atualizam o retrato local.
+model StockMovement {
+  id                Int                 @id @default(autoincrement())
+  variantId         Int
+  kind              StockMovementKind
+  source            StockMovementSource
+  /// Unidades envolvidas na movimentação (sempre positivo).
+  quantity          Int
+  /// Verdadeiro quando a movimentação alterou `ProductVariant.erpQuantity`.
+  appliedToSnapshot Boolean             @default(false)
+  orderId           String?
+  /// Referência da movimentação no ERP, quando houver.
+  erpReference      String?
+  note              String?
+  createdAt         DateTime            @default(now())
+
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  order   Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([variantId, createdAt])
+  @@index([orderId])
+}
+
+// ─── Pedidos e pagamentos ────────────────────────────────────────────────────
+
+model Order {
+  id     String @id @default(cuid())
+  /// Código público do pedido (ex.: EC-7K3M9QXD). Não é sequencial.
+  code   String @unique
+  userId String
+
+  /// Três status independentes.
+  status        OrderStatus   @default(AWAITING_PAYMENT)
+  paymentStatus PaymentStatus @default(PENDING)
+  erpStatus     ErpSyncStatus @default(NOT_SENT)
+
+  subtotalCents  Int
+  discountCents  Int                 @default(0)
+  shippingStatus ShippingQuoteStatus
+  /// Nulo quando o frete ainda não tem valor definido (PENDING_QUOTE).
+  shippingCents  Int?
+  /// Subtotal - desconto + frete. Se o frete está pendente, o total NÃO o inclui.
+  totalCents     Int
+  paymentMethod  PaymentMethod
+  installments   Int?
+
+  /// Dados do cliente no momento da compra.
+  customerName  String
+  customerEmail String
+  customerPhone String?
+
+  /// Cópia do endereço no momento da compra (o cadastro pode mudar depois).
+  addressId      String?
+  shipRecipient  String
+  shipCep        String
+  shipStreet     String
+  shipNumber     String
+  shipComplement String?
+  shipDistrict   String
+  shipCity       String
+  shipState      String
+
+  /// Evita pedidos duplicados em tentativas repetidas. Único por cliente.
+  idempotencyKey String
+
+  erpOrderId   String?   @unique
+  erpAttempts  Int       @default(0)
+  erpSyncedAt  DateTime?
+  erpLastError String?
+
+  cancelledAt  DateTime?
+  cancelReason String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user      User              @relation(fields: [userId], references: [id])
+  address   Address?          @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  items     OrderItem[]
+  payments  Payment[]
+  events    OrderEvent[]
+  movements StockMovement[]
+  erpLogs   ErpOperationLog[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([erpStatus])
+}
+
+model OrderItem {
+  id             Int     @id @default(autoincrement())
+  orderId        String
+  productId      Int?
+  variantId      Int?
+  /// Cópia do que foi comprado, com o preço do momento da compra.
+  productName    String
+  brandName      String
+  color          String
+  size           String
+  sku            String
+  erpProductId   String?
+  erpVariantId   String?
+  unitPriceCents Int
+  quantity       Int
+  totalCents     Int
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+model Payment {
+  id                   String          @id @default(cuid())
+  orderId              String
+  provider             PaymentProvider
+  method               PaymentMethod
+  status               PaymentStatus   @default(PENDING)
+  amountCents          Int
+  installments         Int?
+  /// Identificador da transação no gateway (ex.: id do pagamento no Mercado Pago).
+  gatewayTransactionId String?
+  failureReason        String?
+  /// Resposta resumida do gateway. Nunca gravar dados de cartão.
+  gatewayPayload       Json?
+  confirmedAt          DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@unique([provider, gatewayTransactionId])
+  @@index([orderId])
+}
+
+/// Notificações recebidas do gateway. `eventId` único garante processamento idempotente.
+model PaymentWebhookEvent {
+  id              String          @id @default(cuid())
+  provider        PaymentProvider
+  eventId         String
+  eventType       String
+  payload         Json
+  receivedAt      DateTime        @default(now())
+  processedAt     DateTime?
+  processingError String?
+
+  @@unique([provider, eventId])
+}
+
+/// Linha do tempo do pedido (auditoria).
+model OrderEvent {
+  id          Int              @id @default(autoincrement())
+  orderId     String
+  source      OrderEventSource
+  type        String
+  description String
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus?
+  createdAt   DateTime         @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+}
+
+// ─── Integração com o ERP ────────────────────────────────────────────────────
+
+/// Registro de toda operação feita (ou tentada) pela camada de integração.
+model ErpOperationLog {
+  id              Int                 @id @default(autoincrement())
+  operation       ErpOperation
+  outcome         ErpOperationOutcome
+  adapter         String
+  correlationId   String
+  orderId         String?
+  message         String?
+  requestSummary  Json?
+  responseSummary Json?
+  durationMs      Int?
+  createdAt       DateTime            @default(now())
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([operation, createdAt])
+  @@index([correlationId])
+}
+
+/// Atualizações recebidas do ERP. `eventId` único garante processamento idempotente.
+model ErpInboundEvent {
+  id              String    @id @default(cuid())
+  eventId         String    @unique
+  type            String
+  payload         Json
+  receivedAt      DateTime  @default(now())
+  processedAt     DateTime?
+  processingError String?
+
+  @@index([type, receivedAt])
+}

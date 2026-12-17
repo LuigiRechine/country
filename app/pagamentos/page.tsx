@@ -12,6 +12,8 @@ export default function Pagamentos() {
         <li>Cartão de crédito, em até {COMMERCE.maxCardInstallments}x.</li>
       </ul>
       <p>Não aceitamos boleto.</p>
+      <p>Para saber as condições de parcelamento, fale com a nossa equipe.</p>
+      <p>No momento, o pedido é enviado pelo WhatsApp e o pagamento é combinado com a loja.</p>
     </InfoPage>
   );
 }

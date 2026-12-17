@@ -1,0 +1,16 @@
+# PostgreSQL local para desenvolvimento: `docker compose up -d`
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: estacao
+      POSTGRES_PASSWORD: estacao_dev
+      POSTGRES_DB: estacao_country
+    ports:
+      - "5432:5432"
+    volumes:
+      - estacao_pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+volumes:
+  estacao_pgdata:

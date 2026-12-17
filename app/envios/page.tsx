@@ -12,7 +12,7 @@ export default function Envios() {
     <InfoPage title="Política de Envios">
       <p>Enviamos para todo o Brasil.</p>
       <p>O frete é grátis para compras a partir de {formatBRL(COMMERCE.freeShippingThresholdCents)}.</p>
-      <p>Para compras abaixo desse valor, consulte o frete com a nossa equipe.</p>
+      <p>Para compras abaixo desse valor, consulte o frete e o prazo de entrega com a nossa equipe.</p>
       {production && <p>{production}.</p>}
     </InfoPage>
   );

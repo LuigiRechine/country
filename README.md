@@ -4,19 +4,30 @@ Loja virtual de roupas, acessórios e produtos country (Next.js 16, React 19, Ty
 
 Requer Node.js 22.12 ou superior.
 
+Requer também um PostgreSQL (há um `docker-compose.yml`).
+
 ```bash
-npm ci
-npm run dev        # desenvolvimento
+cp .env.example .env     # preencha as variáveis
+docker compose up -d     # PostgreSQL local
+npm ci                   # instala e gera o cliente do Prisma
+npm run db:deploy        # aplica as migrações
+npm run db:seed          # carrega o catálogo
+npm run dev
+```
+
+```bash
 npm run lint
 npm run typecheck
-npm test           # regras de frete, pagamento, carrinho, catálogo e contato
+npm test                 # unitários; os de banco rodam se TEST_DATABASE_URL estiver definida
 npm run build
 ```
 
+Detalhes de banco, autenticação, pedidos e integração com o ERP: [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
 ## Onde alterar
-- Contatos: `config/store.ts`
+- Contatos, endereço, horário e redes sociais: `config/store.ts`
 - Regras comerciais: `config/commerce.ts`
-- Produtos: `data/products.ts`
+- Produtos: `data/products.ts` (depois de alterar, rode `npm run db:seed`)
 
 ### Foto de um produto sem imagem
 Coloque o arquivo em `public/produtos/` e informe o caminho em `imagens` no produto.

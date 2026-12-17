@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { STORE } from '@/config/store';
 import '@/styles/privacySection.css';
 
 export default function PrivacySection() {
@@ -14,13 +16,13 @@ export default function PrivacySection() {
 
         <div className="privacy-content">
 
-          <p>A R L Estacao da Moda LTDA, nome fantasia Estação Country, inscrita no CNPJ nº 15.716.703/0001-98, com sede na Rua Barbosa Franco, nº 97, Centro, Itapetininga/SP, CEP 18200-170, zela e respeita a privacidade de seus clientes e trata os dados pessoais, coletados por meio do site estacaocountry.com.br, bem como de seus demais canais digitais, em conformidade com a Lei nº 13.709/2018 (LGPD).</p>
+          <p>{STORE.legal.name}, nome fantasia {STORE.name}, inscrita no CNPJ nº {STORE.legal.cnpj}, com sede na {STORE.address.street}, nº {STORE.address.number}, {STORE.address.district}, {STORE.address.city}/{STORE.address.state}, CEP {STORE.address.cep}, zela e respeita a privacidade de seus clientes e trata os dados pessoais, coletados por meio do site estacaocountry.com.br, bem como de seus demais canais digitais, em conformidade com a Lei nº 13.709/2018 (LGPD).</p>
 
           <p>Esta Política de Privacidade destina-se a informá-lo sobre o modo como nós utilizamos e divulgamos informações coletadas em suas visitas à nossa Loja Virtual e em mensagens que trocamos com você. Esta Política de Privacidade aplica-se somente a informações coletadas por meio da Loja Virtual.</p>
 
           <p className="privacy-highlight">AO ACESSAR A LOJA VIRTUAL, ENVIAR COMUNICAÇÕES OU FORNECER QUALQUER TIPO DE DADO PESSOAL, VOCÊ DECLARA ESTAR CIENTE COM RELAÇÃO AOS TERMOS AQUI PREVISTOS E DE ACORDO COM A POLÍTICA DE PRIVACIDADE, A QUAL DESCREVE AS FINALIDADES E FORMAS DE TRATAMENTO DE SEUS DADOS PESSOAIS QUE VOCÊ DISPONIBILIZAR NA LOJA VIRTUAL.</p>
 
-          <p>Esta Política de Privacidade fornece uma visão geral de nossas práticas de privacidade e das escolhas que você pode fazer, bem como direitos que você pode exercer em relação aos Dados Pessoais tratados por nós. Se você tiver alguma dúvida sobre o uso de Dados Pessoais, entre em contato conosco pelo telefone <a href="tel:+551535277550" className="privacy-link">(15) 3527-7550</a> ou pelo e-mail <a href="mailto:estacaodamoda.itape@gmail.com" className="privacy-link">estacaodamoda.itape@gmail.com</a>.</p>
+          <p>Esta Política de Privacidade fornece uma visão geral de nossas práticas de privacidade e das escolhas que você pode fazer, bem como direitos que você pode exercer em relação aos Dados Pessoais tratados por nós. Se você tiver alguma dúvida sobre o uso de Dados Pessoais, entre em contato conosco pelo telefone <a href={STORE.phone.href} className="privacy-link">{STORE.phone.display}</a> ou pelo e-mail <a href={`mailto:${STORE.email}`} className="privacy-link">{STORE.email}</a>.</p>
 
           <p>Além disso, a Política de Privacidade não se aplica a quaisquer aplicativos, produtos, serviços, site ou recursos de mídia social de terceiros que possam ser oferecidos ou acessados por meio da Loja Virtual. O acesso a esses links fará com que você deixe a Loja Virtual e possa resultar na coleta ou compartilhamento de informações sobre você por terceiros. Nós não controlamos, endossamos ou fazemos quaisquer representações sobre esses sites de terceiros ou suas práticas de privacidade, que podem ser diferentes das nossas. Recomendamos que você revise a política de privacidade de qualquer site com o qual você interaja antes de permitir a coleta e o uso de seus Dados Pessoais.</p>
 
@@ -68,7 +70,7 @@ export default function PrivacySection() {
           <ul className="privacy-list">
             <li><strong>Dados cadastrais.</strong> Nome completo, CPF, data de nascimento, endereço de entrega, telefone, endereço de e-mail e demais informações necessárias para identificação do usuário.</li>
 
-            <li><strong>Dados de autenticação.</strong> Informações utilizadas para acesso à conta, como endereço de e-mail e senha, sendo que as senhas são armazenadas de forma criptografada e não podem ser visualizadas pela Estação Country.</li>
+            <li><strong>Dados de autenticação.</strong> Informações utilizadas para acesso à conta, como endereço de e-mail e senha.</li>
 
             <li><strong>Histórico da conta.</strong> Informações relacionadas às compras realizadas, pedidos efetuados, produtos favoritos, carrinho de compras, devoluções, trocas e demais interações realizadas na plataforma.</li>
 
@@ -106,17 +108,21 @@ export default function PrivacySection() {
           </p>
 
           <p>
-            Os pagamentos poderão ser realizados por meio de Pix, cartão de crédito
-            ou cartão de débito. As informações financeiras necessárias para o
+            Os meios de pagamento aceitos pela loja estão descritos na página{' '}
+            <Link href="/pagamentos" className="privacy-link">Pagamentos</Link>. As informações financeiras necessárias para o
             processamento dessas transações poderão ser tratadas diretamente pelos
             provedores de pagamento contratados, observadas suas respectivas
             Políticas de Privacidade e padrões de segurança.
           </p>
 
           <p>
-            A Estação Country não armazena os dados completos de cartões de crédito
-            ou débito utilizados nas compras, sendo essas informações tratadas
+            A Estação Country não armazena os dados completos de cartões utilizados
+            nas compras, sendo essas informações tratadas
             diretamente pelos provedores de pagamento responsáveis pela transação.
+          </p>
+
+          <p>
+            Enquanto o pagamento online não estiver disponível, o nome, o endereço de entrega e o resumo do pedido informados no checkout são incluídos na mensagem que você mesmo envia à loja pelo WhatsApp, serviço de terceiros sujeito à sua própria política de privacidade. O site não armazena os dados do endereço de entrega.
           </p>
 
           {/* 6 */}
@@ -128,6 +134,7 @@ export default function PrivacySection() {
           <p>Quando você visita a Loja Virtual, ela pode armazenar ou recuperar informações em seu navegador, seja na forma de cookies e de outras tecnologias semelhantes. Essas informações podem ser sobre você, suas preferências ou seu dispositivo e são usadas principalmente para que a Loja Virtual funcione como você espera.</p>
           <p>De acordo com esta Política de Privacidade, nós e nossos prestadores de serviços terceirizados podemos coletar seus Dados Pessoais de diversas formas, incluindo, entre outros:</p>
           <ul className="privacy-list">
+            <li><strong>Armazenamento local do navegador:</strong> O carrinho de compras é guardado no seu próprio navegador, para que os itens escolhidos não se percam ao recarregar a página.</li>
             <li><strong>Por meio do navegador ou do dispositivo:</strong> Algumas informações são coletadas pela maior parte dos navegadores ou automaticamente por meio de dispositivos de acesso à internet, como o tipo de computador, resolução da tela, nome e versão do sistema operacional, modelo e fabricante do dispositivo, idioma, tipo e versão do navegador de Internet que está utilizando.</li>
             <li><strong>Uso de cookies:</strong> Os cookies permitem a coleta de informações tais como o tipo de navegador, o tempo dispendido na Loja Virtual, as páginas visitadas, as preferências de idioma, e outros dados de tráfego anônimos. Caso não deseje que suas informações sejam coletadas por meio de cookies, você pode configurar os cookies no menu “opções” ou “preferências” do seu browser.</li>
             <li><strong>Uso de pixel tags e outras tecnologias similares:</strong> Pixel tags (também conhecidos como Web beacons e GIFs invisíveis) podem ser utilizados para rastrear ações de usuários da Loja Virtual, medir o sucesso das nossas campanhas de marketing e coletar dados estatísticos sobre o uso da Loja Virtual e taxas de resposta.</li>
@@ -141,12 +148,7 @@ export default function PrivacySection() {
           {/* 9 */}
           <h2 className="privacy-section-title">10. Segurança dos Dados Pessoais</h2>
           <p>Buscamos adotar as medidas técnicas e organizacionais previstas pelas Leis de Proteção de Dados adequadas para proteção dos Dados Pessoais na nossa organização. Infelizmente, nenhuma transmissão ou sistema de armazenamento de dados tem a garantia de serem 100% seguros. Caso tenha motivos para acreditar que sua interação conosco tenha deixado de ser segura, favor nos notificar imediatamente.</p>
-          <p>
-            As senhas cadastradas pelos usuários são armazenadas de forma
-            criptografada, impossibilitando sua visualização pela Estação Country.
-            Recomendamos que cada usuário mantenha sua senha em sigilo e não a
-            compartilhe com terceiros.
-          </p>
+          <p>Recomendamos que cada usuário mantenha sua senha em sigilo e não a compartilhe com terceiros.</p>
 
           {/* 10 */}
           <h2 className="privacy-section-title">11. Links de Hipertexto para Outros Sites e Redes Sociais</h2>
@@ -160,8 +162,8 @@ export default function PrivacySection() {
           <p>Sua utilização da Loja Virtual após as alterações significa que aceitou as Políticas de Privacidade revisadas. Caso, após a leitura da versão revisada, você não esteja de acordo com seus termos, favor encerrar o acesso à Loja Virtual.</p>
 
           <div className="privacy-footer-note">
-            <p>Última atualização: Junho de 2026</p>
-            <p>Em caso de dúvidas, entre em contato: <a href="mailto:estacaodamoda.itape@gmail.com" className="privacy-link">estacaodamoda.itape@gmail.com</a> · <a href="tel:+551535277550" className="privacy-link">(15) 3527-7550</a></p>
+            <p>Última atualização: Dezembro de 2026</p>
+            <p>Em caso de dúvidas, entre em contato: <a href={`mailto:${STORE.email}`} className="privacy-link">{STORE.email}</a> · <a href={STORE.phone.href} className="privacy-link">{STORE.phone.display}</a></p>
           </div>
 
         </div>

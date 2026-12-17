@@ -1,79 +1,17 @@
-'use client';
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import AuthShell from '@/components/auth/AuthShell';
+import LoginForm from '@/components/auth/LoginForm';
+import { getCurrentUser, safeNext } from '@/lib/auth/dal';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import WhatsAppButton from '@/components/layout/WhatsAppButton';
-import '@/styles/auth.css';
+export const metadata: Metadata = { title: 'Entrar' };
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1200));
-    
-    alert("Login realizado com sucesso! (Mock)");
-    router.push('/minha-conta');
-  };
-
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = safeNext((await searchParams).next);
+  if (await getCurrentUser()) redirect(next);
   return (
-    <>
-      <Navbar />
-      <div className="auth-page">
-        <div className="auth-container">
-          <h1>Bem-vindo de volta</h1>
-          <p className="auth-subtitle">Faça login para acessar sua conta</p>
-
-          <form onSubmit={handleLogin} className="auth-form">
-            <div className="input-group">
-              <label>Email</label>
-              <input type="email" placeholder="seu@email.com" required />
-            </div>
-
-            <div className="input-group">
-              <label>Senha</label>
-              <div className="password-wrapper">
-                <input 
-                  type={showPassword ? "text" : "password"} 
-                  placeholder="••••••••" 
-                  
-                  required 
-                />
-                <button 
-                  type="button" 
-                  className="toggle-password"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
-            </div>
-
-            <button type="submit" className="auth-btn" disabled={isLoading}>
-              {isLoading ? 'Entrando...' : 'Entrar'}
-            </button>
-          </form>
-
-          <div className="auth-links">
-            <p>
-              Não tem conta?{' '}
-              <Link href="/cadastro" className="auth-link">Cadastre-se</Link>
-            </p>
-            <p>
-              <a href="/esqueci-senha" className="auth-link">Esqueci minha senha</a>
-            </p>
-          </div>
-        </div>
-      </div>
-      <Footer />
-      <WhatsAppButton />
-    </>
+    <AuthShell title="Bem-vindo de volta" subtitle="Faça login para acessar sua conta">
+      <LoginForm next={next} />
+    </AuthShell>
   );
 }

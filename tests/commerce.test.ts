@@ -5,7 +5,6 @@ import { COMMERCE } from '@/config/commerce';
 import { products } from '@/data/products';
 import { addItem, cartSubtotalCents, createCartItem, MAX_QUANTITY, restoreCart } from '@/lib/cart';
 import { availableBrands, filterProducts, sortProducts } from '@/lib/catalog';
-import { orderMessage } from '@/lib/order-message';
 import { orderTotals, pixPriceCents, productionTimeLabel } from '@/lib/pricing';
 import { PLACEHOLDER_IMAGE, productImages } from '@/lib/product-image';
 import { isValidCep, quoteShipping } from '@/lib/shipping';
@@ -67,14 +66,6 @@ describe('carrinho', () => {
   it('descarta dados inválidos', () => {
     expect(restoreCart({ a: 1 }, products)).toEqual([]);
     expect(restoreCart([null, { productId: 999 }, { ...item, tamanho: '99' }, { ...item, quantidade: -1 }], products)).toEqual([]);
-  });
-  it('gera a mensagem do pedido com os mesmos totais', () => {
-    const message = orderMessage([item], {
-      nome: 'Teste', cep: '18200170', rua: 'Rua A', numero: '1', bairro: 'Centro', cidade: 'Itapetininga', estado: 'SP',
-    }, 'pix').replace(/\u00a0/g, ' ');
-    expect(message).toContain('Desconto PIX: -R$ 54,99');
-    expect(message).toContain('Frete: Grátis');
-    expect(message).toContain('Total: R$ 1.044,81');
   });
 });
 

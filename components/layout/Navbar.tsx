@@ -59,7 +59,7 @@ export default function Navbar() {
               />
 
               {/* Account */}
-              <Link href="/login" aria-label="Minha conta" className="account-icon text-[#EDE4D5] hover:text-[#D4A017] p-2">
+              <Link href="/minha-conta" aria-label="Minha conta" className="account-icon text-[#EDE4D5] hover:text-[#D4A017] p-2">
                 <User size={24} />
               </Link>
 

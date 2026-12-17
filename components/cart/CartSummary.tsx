@@ -76,7 +76,7 @@ export default function CartSummary() {
       <div className="cart-summary-trust">
         <div className="cart-summary-trust-item">
           <ShieldCheck size={16} strokeWidth={1.8} />
-          <span>Pagamento 100% seguro</span>
+          <span>Pedido confirmado com a loja pelo WhatsApp</span>
         </div>
         <div className="cart-summary-trust-item">
           <Truck size={16} strokeWidth={1.8} />

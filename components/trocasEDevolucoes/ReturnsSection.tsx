@@ -5,6 +5,28 @@ import { whatsappUrl } from '@/lib/whatsapp';
 import { RefreshCw, CornerDownLeft, AlertTriangle, FileText, MessageCircle } from 'lucide-react';
 import '@/styles/returnsSection.css';
 
+// Apenas o que é garantido por lei (Código de Defesa do Consumidor, art. 49) ou está
+// confirmado pela loja. O texto antigo de trocas aguarda aprovação dos proprietários:
+// docs/pendencias/politica-de-trocas-original.md
+
+function WhatsAppCta({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="returns-cta-wrap">
+      <p>{children}</p>
+      <div className="returns-cta-group">
+        <a
+          href={whatsappUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="returns-cta-btn returns-cta-btn--primary"
+        >
+          WhatsApp {STORE.whatsapp.display}
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export default function ReturnsSection() {
   return (
     <section className="returns-section">
@@ -14,7 +36,7 @@ export default function ReturnsSection() {
           <h1 className="returns-title">Trocas e Devoluções</h1>
           <div className="returns-divider" />
           <p className="returns-intro">
-            Na Estação Country, buscamos garantir a satisfação dos nossos clientes em todas as compras. Nossa Política de Trocas e Devoluções segue as disposições do Código de Defesa do Consumidor, estabelecendo regras claras e transparentes para oferecer um atendimento seguro e eficiente.
+            Na Estação Country, buscamos garantir a satisfação dos nossos clientes em todas as compras. Os direitos previstos no Código de Defesa do Consumidor se aplicam a todos os pedidos.
           </p>
         </header>
 
@@ -27,60 +49,14 @@ export default function ReturnsSection() {
               <span>Política de Trocas</span>
             </div>
             <h2 className="returns-card-title">Trocas</h2>
-            <p>A Estação Country oferece a primeira troca com reenvio gratuito (exceto para produtos em promoção). Confira abaixo as condições para realizar sua solicitação:</p>
+            <p>
+              As condições de troca da loja, como prazo, estado do produto e custos de envio, ainda estão sendo definidas e serão publicadas nesta página.
+            </p>
+            <p>
+              Antes de enviar qualquer produto, fale com a nossa equipe pelo WhatsApp.
+            </p>
 
-            <ul className="returns-list">
-              <li>
-                <strong>Primeira Troca:</strong> A primeira troca conta com um reenvio gratuito realizado pela Estação Country. O envio do produto até nossa loja é de responsabilidade do cliente. Em caso de novas trocas referentes ao mesmo pedido, os custos de frete serão de responsabilidade do cliente.
-              </li>
-
-              <li>
-                <strong>Prazo para Solicitação:</strong> O pedido de troca deverá ser realizado em até 7 dias corridos após o recebimento do produto.
-              </li>
-
-              <li>
-                <strong>Condições do Produto:</strong> O produto deverá estar sem indícios de uso, em perfeitas condições, com etiquetas originais, embalagem original e acompanhado de todos os acessórios enviados.
-              </li>
-
-              <li>
-                <strong>Escolha do Novo Produto:</strong> O cliente poderá optar por outro item disponível em estoque. Caso o novo produto possua valor superior, será necessário efetuar o pagamento da diferença. Se o valor for inferior, poderá ser gerado um crédito para futuras compras ou realizado o reembolso da diferença, conforme o caso.
-              </li>
-
-              <li>
-                <strong>Envio para Troca:</strong> O produto deverá ser enviado acompanhado da Nota Fiscal (DANFE) ou Declaração de Conteúdo. O envio poderá ser realizado pelos Correios ou pela transportadora indicada pela Estação Country.
-              </li>
-
-              <li>
-                <strong>Proteção da Embalagem:</strong> Recomendamos que a embalagem original seja protegida por outra embalagem durante o transporte, evitando danos causados por fitas adesivas, etiquetas ou avarias.
-              </li>
-
-              <li>
-                Cada pedido possui direito a <strong>uma única troca gratuita</strong>, exceto nos casos de defeito de fabricação.
-              </li>
-            </ul>
-
-            <div className="returns-alert">
-              <RefreshCw size={18} strokeWidth={2} className="returns-alert-icon" aria-hidden="true" />
-              <p>
-                <strong>Trocas adicionais:</strong> Após a realização da primeira troca, eventuais novas solicitações relacionadas ao mesmo pedido poderão ter os custos de envio cobrados do cliente, exceto quando houver defeito de fabricação constatado.
-              </p>
-            </div>
-
-            <div className="returns-cta-wrap">
-              <p>
-                Para solicitar uma troca, entre em contato pelo WhatsApp.
-              </p>
-              <div className="returns-cta-group">
-                <a
-                  href={whatsappUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="returns-cta-btn returns-cta-btn--primary"
-                >
-                  WhatsApp {STORE.whatsapp.display}
-                </a>
-              </div>
-            </div>
+            <WhatsAppCta>Para solicitar uma troca, entre em contato pelo WhatsApp.</WhatsAppCta>
           </div>
 
           {/* ── Devolução ── */}
@@ -91,42 +67,20 @@ export default function ReturnsSection() {
             </div>
             <h2 className="returns-card-title">Devolução por Arrependimento</h2>
             <p>
-              Caso deseje desistir da compra, você poderá solicitar a devolução do produto dentro do prazo previsto pelo Código de Defesa do Consumidor, observando as condições abaixo.
+              Em compras feitas pela internet, o Código de Defesa do Consumidor (art. 49) permite desistir da compra em até 7 dias corridos a contar do recebimento do produto.
             </p>
 
             <ul className="returns-list">
               <li>
-                <strong>Prazo para Devolução:</strong> A solicitação deverá ser realizada em até 7 dias corridos após o recebimento do pedido.
+                <strong>Como solicitar:</strong> Avise a nossa equipe pelo WhatsApp dentro do prazo. As orientações para o envio do produto serão informadas no atendimento.
               </li>
 
               <li>
-                <strong>Condições do Produto:</strong> O item deverá estar sem sinais de uso, com etiquetas originais, embalagem original e acompanhado de todos os acessórios enviados.
-              </li>
-
-              <li>
-                <strong>Documentação:</strong> O produto deverá ser enviado juntamente com a Nota Fiscal (DANFE) ou Declaração de Conteúdo, informando o motivo da devolução.
-              </li>
-
-              <li>
-                <strong>Reembolso:</strong> Após o recebimento e análise das condições do produto pela equipe da Estação Country, o reembolso será realizado conforme o meio de pagamento utilizado na compra, respeitando os prazos das instituições financeiras quando aplicável.
+                <strong>Reembolso:</strong> Se a desistência ocorrer dentro do prazo, os valores pagos são devolvidos, conforme o parágrafo único do art. 49 do Código de Defesa do Consumidor.
               </li>
             </ul>
 
-            <div className="returns-cta-wrap">
-              <p>
-                Para iniciar uma devolução, entre em contato pelo WhatsApp.
-              </p>
-              <div className="returns-cta-group">
-                <a
-                  href={whatsappUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="returns-cta-btn returns-cta-btn--primary"
-                >
-                  WhatsApp {STORE.whatsapp.display}
-                </a>
-              </div>
-            </div>
+            <WhatsAppCta>Para iniciar uma devolução, entre em contato pelo WhatsApp.</WhatsAppCta>
           </div>
 
           {/* ── Defeito / Divergência ── */}
@@ -137,11 +91,11 @@ export default function ReturnsSection() {
             </div>
             <h2 className="returns-card-title">Divergência ou Defeito no Produto</h2>
             <p>
-              Caso você receba um produto com defeito de fabricação, avariado durante o transporte ou diferente daquele adquirido, entre em contato conosco o quanto antes. Após a análise e confirmação da ocorrência, a Estação Country providenciará a substituição do produto ou outra solução adequada, sem custos adicionais para o cliente.
+              Caso você receba um produto com defeito, avariado durante o transporte ou diferente daquele adquirido, entre em contato conosco o quanto antes pelo WhatsApp. Seus direitos nesses casos são os previstos no Código de Defesa do Consumidor.
             </p>
 
             <div className="returns-notice">
-              <strong>Importante:</strong> Confira sempre os produtos recebidos no momento da entrega. Pequenas variações de cor, tonalidade ou textura podem ocorrer devido às configurações de tela dos dispositivos utilizados para visualização das imagens, não sendo consideradas defeitos de fabricação.
+              <strong>Importante:</strong> Confira sempre os produtos recebidos no momento da entrega. Pequenas variações de cor ou tonalidade podem ocorrer devido às configurações de tela dos dispositivos usados para visualizar as imagens.
             </div>
           </div>
 
@@ -153,7 +107,10 @@ export default function ReturnsSection() {
                 <div>
                   <strong>Código de Defesa do Consumidor</strong>
                   <p>
-                    Para conhecer melhor seus direitos e deveres nas relações de consumo, consulte o Código de Defesa do Consumidor.
+                    Para conhecer melhor seus direitos e deveres nas relações de consumo,{' '}
+                    <a href={STORE.links.cdc} target="_blank" rel="noopener noreferrer" className="returns-footer-link">
+                      consulte o Código de Defesa do Consumidor
+                    </a>.
                   </p>
                 </div>
               </div>
@@ -162,7 +119,7 @@ export default function ReturnsSection() {
                 <div>
                   <strong>Atendimento</strong>
                   <p>
-                    Em caso de dúvidas, nossa equipe está à disposição para atendê-lo pelo WhatsApp durante o horário de atendimento da Estação Country.
+                    Em caso de dúvidas, nossa equipe atende pelo WhatsApp: {STORE.hours.long.join('; ')}.
                   </p>
                 </div>
               </div>

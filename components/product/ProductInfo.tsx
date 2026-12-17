@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { COMMERCE } from '@/config/commerce';
+import { STORE } from '@/config/store';
 import { MAX_QUANTITY } from '@/lib/cart';
 import { formatBRL, toCents } from '@/lib/money';
 import { installmentsLabel, pixPriceCents, productionTimeLabel } from '@/lib/pricing';
@@ -160,7 +161,7 @@ export default function ProductInfo({ product }: Props) {
             </>
           )}
         </p>
-        <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener noreferrer" className="cep-link">
+        <a href={STORE.links.cepSearch} target="_blank" rel="noopener noreferrer" className="cep-link">
           Não sei meu CEP
         </a>
       </div>

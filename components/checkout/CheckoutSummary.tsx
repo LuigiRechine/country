@@ -10,10 +10,12 @@ interface CheckoutSummaryProps {
   subtotalCents: number;
   paymentMethod: PaymentMethod;
   formId: string;
-  sentUrl: string | null;
+  pending: boolean;
+  disabled: boolean;
+  error: string | null;
 }
 
-export default function CheckoutSummary({ cart, subtotalCents, paymentMethod, formId, sentUrl }: CheckoutSummaryProps) {
+export default function CheckoutSummary({ cart, subtotalCents, paymentMethod, formId, pending, disabled, error }: CheckoutSummaryProps) {
   const { discountCents, shipping, totalCents } = orderTotals(subtotalCents, paymentMethod);
   const production = productionTimeLabel();
 
@@ -31,20 +33,11 @@ export default function CheckoutSummary({ cart, subtotalCents, paymentMethod, fo
       </div>
 
       <div className="summary-totals">
-        <div className="total-line">
-          <span>Subtotal</span>
-          <span>{formatBRL(subtotalCents)}</span>
-        </div>
+        <div className="total-line"><span>Subtotal</span><span>{formatBRL(subtotalCents)}</span></div>
         {discountCents > 0 && (
-          <div className="total-line">
-            <span>Desconto PIX ({COMMERCE.pixDiscountPercent}%)</span>
-            <span>-{formatBRL(discountCents)}</span>
-          </div>
+          <div className="total-line"><span>Desconto PIX ({COMMERCE.pixDiscountPercent}%)</span><span>-{formatBRL(discountCents)}</span></div>
         )}
-        <div className="total-line">
-          <span>Frete</span>
-          <span>{shippingLabel(shipping)}</span>
-        </div>
+        <div className="total-line"><span>Frete</span><span>{shippingLabel(shipping)}</span></div>
         <div className="total-line total-final">
           <span>{shipping.status === 'pending' ? 'Total sem frete' : 'Total'}</span>
           <span>{formatBRL(totalCents)}</span>
@@ -53,19 +46,14 @@ export default function CheckoutSummary({ cart, subtotalCents, paymentMethod, fo
 
       {production && <p className="secure-info">{production}</p>}
 
-      <button type="submit" form={formId} className="finalizar-btn">
-        Enviar pedido pelo WhatsApp
+      {error && <p className="checkout-error" role="alert">{error}</p>}
+
+      <button type="submit" form={formId} className="finalizar-btn" disabled={pending || disabled}>
+        {pending ? 'Registrando pedido...' : 'Registrar pedido'}
       </button>
 
-      <div className="secure-info" role="status">
-        {sentUrl ? (
-          <>
-            Conclua o envio no WhatsApp. O pedido só vale após a confirmação da loja.{' '}
-            <a href={sentUrl} target="_blank" rel="noopener noreferrer">Abrir WhatsApp novamente</a>
-          </>
-        ) : (
-          'O pedido só vale após a confirmação da loja.'
-        )}
+      <div className="secure-info">
+        O pedido é registrado como aguardando pagamento e só é confirmado após o pagamento.
       </div>
     </div>
   );

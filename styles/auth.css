@@ -145,3 +145,29 @@
   line-height: 1.6;
   color: #5D4037;
 }
+/* --- Mensagens e validação dos formulários --- */
+.field-error {
+  margin-top: 6px;
+  color: #B91C1C;
+  font-size: 0.85rem;
+}
+.form-message {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #FFF8E1;
+  border: 1.5px solid #C9A227;
+  color: #3E2723;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.form-message--error {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+}
+.form-message--ok {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+  color: #166534;
+}

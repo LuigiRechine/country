@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import '@/styles/Footer.css';
 import { STORE } from '@/config/store';
+import { COMMERCE } from '@/config/commerce';
 import { whatsappUrl } from '@/lib/whatsapp';
 import Image from "next/image";
 import { usePathname, useRouter } from 'next/navigation';
@@ -12,10 +13,10 @@ const footerData = {
   descricao:
     'Há mais de uma década levando o melhor do universo country para todo o Brasil.',
   redes: [
-    { nome: 'Instagram', href: STORE.social.footer.instagram, icone: 'IG' },
-    { nome: 'Facebook', href: STORE.social.footer.facebook, icone: 'FB' },
+    { nome: 'Instagram', href: STORE.social.instagram, icone: 'IG' },
+    { nome: 'Facebook', href: STORE.social.facebook, icone: 'FB' },
     { nome: 'WhatsApp', href: whatsappUrl(), icone: 'WA' },
-  ],
+  ].filter((rede): rede is { nome: string; href: string; icone: string } => rede.href !== null),
   institucional: [
     { label: 'Sobre Nós', href: '/#sobre' },
     { label: 'Nossa História', href: '/#sobre' },
@@ -41,14 +42,12 @@ const footerData = {
     telefone: STORE.phone.display,
     whatsapp: STORE.whatsapp.display,
     email: STORE.email,
-    horario: 'Seg–Sex: 9h às 18h\nSáb: 9h às 16h30',
+    horario: STORE.hours.short.join('\n'),
   },
-  pagamentos: [
-    { label: 'Visa', sigla: 'VISA' },
-    { label: 'Mastercard', sigla: 'MC' },
-    { label: 'PIX', sigla: 'PIX' },
-    { label: 'Mercado Pago', sigla: 'MP' },
-  ],
+  // Somente o que a loja aceita (config/commerce.ts); bandeiras não foram confirmadas.
+  pagamentos: COMMERCE.paymentMethods.map((m) => (
+    m === 'pix' ? { label: 'PIX', sigla: 'PIX' } : { label: 'Cartão de crédito', sigla: 'CARTÃO' }
+  )),
 };
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -191,7 +190,7 @@ export default function Footer() {
             © {ano} Estação Country. Todos os direitos reservados.
           </p>
 
-          {/* Formas de pagamento — substitua pelas imagens/ícones reais */}
+          {/* Formas de pagamento aceitas */}
           <div className="footer-payments" aria-label="Formas de pagamento aceitas">
             {footerData.pagamentos.map((p) => (
               <div key={p.label} className="footer-payment-badge" title={p.label}>

@@ -13,7 +13,7 @@ const promoItems = [
   {
     icon: <Truck size={36} />,
     title: "ENTREGA PARA TODO O BRASIL",
-    description: "Enviamos com rapidez e segurança.",
+    description: `Frete grátis a partir de R$ ${COMMERCE.freeShippingThresholdCents / 100}.`,
   },
   {
     icon: <CreditCard size={36} />,

@@ -89,3 +89,23 @@
   color: #5D4037;
   border-left: 4px solid #C9A227;
 }
+/* --- Endereços salvos e parcelas --- */
+.address-options { display: grid; gap: 12px; margin-bottom: 16px; }
+.address-option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border: 2px solid #e5d9c0;
+  border-radius: 12px;
+  background: #fff;
+  color: #3E2723;
+  cursor: pointer;
+}
+.address-option.active { border-color: #C9A227; background: #fefce8; }
+.address-option input { width: auto; margin-top: 4px; }
+.address-option > span { display: flex; flex-direction: column; gap: 2px; font-size: 0.95rem; }
+.checkout-address-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 8px; }
+.installments-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: #3E2723; font-weight: 600; }
+.installments-row select { padding: 10px 14px; border: 2px solid #d4c9b8; border-radius: 10px; background: #fffaf0; }
+.checkout-form .auth-form { margin-top: 8px; }
