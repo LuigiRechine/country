@@ -80,7 +80,7 @@ export default function CheckoutSummary({ cart, paymentMethod, quote, quoting, f
           {missing > 0 && <> Faltam {formatBRL(missing)} em produtos para o frete grátis.</>}
         </p>
       )}
-      {paymentMethod === 'card' && <p className="secure-info">Cartão de crédito {installmentsLabel()}. As condições do parcelamento são confirmadas pela loja.</p>}
+      {paymentMethod === 'card' && <p className="secure-info">Cartão de crédito {installmentsLabel()}. As condições de cada parcela aparecem na hora do pagamento.</p>}
       {production && <p className="secure-info">{production}</p>}
 
       {error && <p className="checkout-error" role="alert">{error}</p>}

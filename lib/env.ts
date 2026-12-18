@@ -11,6 +11,23 @@ const schema = z.object({
   VIACEP_BASE_URL: z.preprocess(blank, z.string().url().default('https://viacep.com.br/ws')),
   /** Tempo máximo (ms) da consulta de CEP. */
   CEP_TIMEOUT_MS: z.preprocess(blank, z.coerce.number().int().min(500).max(15000).default(4000)),
+
+  // ─── Pagamentos (Mercado Pago, API de Orders; ver ADR-008) ────────────────
+  /** Credencial SECRETA do servidor. Nunca enviar ao navegador nem registrar em logs. */
+  MERCADOPAGO_ACCESS_TOKEN: z.preprocess(blank, z.string().min(20).optional()),
+  /** Chave pública, usada pelo formulário de cartão no navegador. */
+  MERCADOPAGO_PUBLIC_KEY: z.preprocess(blank, z.string().min(10).optional()),
+  /** Assinatura secreta das notificações (Webhooks > Configurar notificações). */
+  MERCADOPAGO_WEBHOOK_SECRET: z.preprocess(blank, z.string().min(16).optional()),
+  /**
+   * `sandbox` (padrão) ou `production`. Em sandbox, notificações com `live_mode: true` são
+   * recusadas. Produção só deve ser ligada com as credenciais da conta da loja.
+   */
+  MERCADOPAGO_MODE: z.preprocess(blank, z.enum(['sandbox', 'production']).default('sandbox')),
+  /** Endereço base da API. Mude só em testes automatizados. */
+  MERCADOPAGO_API_BASE_URL: z.preprocess(blank, z.string().url().default('https://api.mercadopago.com')),
+  /** Tempo máximo (ms) de cada chamada à API. */
+  MERCADOPAGO_TIMEOUT_MS: z.preprocess(blank, z.coerce.number().int().min(1000).max(20000).default(10000)),
 });
 
 export type AppEnv = z.infer<typeof schema>;

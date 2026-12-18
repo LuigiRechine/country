@@ -11,12 +11,15 @@ import { formatCep, formatDateTime } from '@/lib/format';
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL } from '@/lib/order-status';
 import { orderWhatsappUrl } from '@/lib/order-whatsapp';
 import { SHIPPING_PENDING_NOTICE } from '@/lib/shipping';
+import { buildPaymentPanel } from '@/lib/services/online-payment-service';
+import { paymentPublicKey } from '@/lib/payments';
+import OrderPayment from '@/components/payment/OrderPayment';
 import '@/styles/orderPage.css';
 
 export const metadata: Metadata = { title: 'Pedido' };
 
 // Eventos internos de integração não são mostrados ao cliente.
-const HIDDEN_EVENTS = new Set(['ERP_ACCEPTED', 'ERP_UPDATE_SENT']);
+const HIDDEN_EVENTS = new Set(['ERP_ACCEPTED', 'ERP_UPDATE_SENT', 'PAYMENT_DIVERGENCE', 'PAYMENT_CHARGEBACK', 'PAYMENT_ON_CANCELLED_ORDER']);
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ novo?: string }> }) {
   const { code } = await params;
@@ -26,6 +29,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const justCreated = (await searchParams).novo === '1';
   const awaiting = order.status === 'AWAITING_PAYMENT' && order.paymentStatus !== 'APPROVED';
   const shippingPending = order.shippingStatus === 'PENDING_QUOTE';
+  const panel = buildPaymentPanel(order);
+  const payOnline = panel.eligible || (panel.reason === 'ALREADY_PAID' && panel.attempt !== null);
   const shippingText = order.shippingStatus === 'FREE' ? 'Grátis' : order.shippingStatus === 'PAID' ? formatBRL(order.shippingCents ?? 0) : 'A calcular';
 
   return (
@@ -39,7 +44,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
           {justCreated && awaiting && (
             <p className="order-banner" role="status">
-              Pedido registrado! Ele ainda <strong>não está pago</strong>. Combine o pagamento com a loja pelo WhatsApp informando o código do pedido.
+              Pedido registrado! Ele ainda <strong>não está pago</strong>. {panel.eligible ? 'Conclua o pagamento logo abaixo.' : 'Combine o pagamento com a loja pelo WhatsApp informando o código do pedido.'}
             </p>
           )}
 
@@ -55,7 +60,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <div><span>Forma</span><strong>{PAYMENT_METHOD_LABEL[order.paymentMethod]}{order.installments && order.installments > 1 ? ` em ${order.installments}x` : ''}</strong></div>
           </div>
 
-          {awaiting && (
+          {payOnline && <OrderPayment code={order.code} initialPanel={panel} publicKey={paymentPublicKey()} />}
+
+          {awaiting && !panel.eligible && (
             <a className="order-cta" href={orderWhatsappUrl(order.code, formatBRL(order.totalCents), shippingPending)} target="_blank" rel="noopener noreferrer">
               Combinar pagamento pelo WhatsApp
             </a>

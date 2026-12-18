@@ -18,3 +18,22 @@
 .order-date { color: #8d6e5a; font-size: 0.85rem; white-space: nowrap; }
 
 .order-banner--shipping { background: #fff; border-style: dashed; }
+
+/* Pagamento online (Pix e cartão) */
+.order-payment .order-payment-amount { margin-bottom: 12px; }
+.order-payment .order-cta { border: 0; cursor: pointer; font-size: 1rem; }
+.order-payment .order-cta:disabled { opacity: 0.6; cursor: progress; }
+.order-payment-pix, .order-payment-card { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.order-payment-card { align-items: stretch; }
+.order-payment-qr { width: 220px; height: 220px; max-width: 100%; border: 1px solid #e5d9c0; border-radius: 12px; background: #fff; }
+.order-payment-copy { display: flex; flex-direction: column; gap: 6px; width: 100%; font-weight: 600; color: #3E2723; }
+.order-payment-copy textarea { width: 100%; font-family: monospace; font-size: 0.85rem; padding: 10px; border: 1px solid #d7c7a8; border-radius: 8px; resize: none; word-break: break-all; }
+.order-payment-note { font-size: 0.9rem; color: #8d6e5a !important; }
+.order-payment-status { padding: 10px 14px; border-radius: 10px; background: #FFF8E1; border: 1px solid #C9A227; margin-bottom: 12px !important; }
+.order-payment-status--rejected, .order-payment-status--cancelled { background: #FDECEA; border-color: #C62828; }
+.order-payment-error { padding: 10px 14px; border-radius: 10px; background: #FDECEA; border: 1px solid #C62828; color: #8E1C1C !important; margin-bottom: 12px !important; }
+.order-payment-alt { margin-top: 8px; font-size: 0.9rem; }
+@media (max-width: 480px) {
+  .order-section.order-payment { padding: 18px 16px; }
+  .order-payment .order-cta { width: 100%; text-align: center; }
+}

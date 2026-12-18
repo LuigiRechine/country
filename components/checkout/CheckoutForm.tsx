@@ -112,7 +112,7 @@ export default function CheckoutForm({
       )}
 
       <p className="pix-info">
-        O pagamento online ainda não está disponível. Depois de registrar o pedido, combine o pagamento com a loja pelo WhatsApp.
+        Depois de registrar o pedido, você faz o pagamento na página do pedido. Se o frete ainda precisar ser calculado, a loja combina o pagamento com você pelo WhatsApp.
       </p>
 
       <form id={id} onSubmit={(e) => { e.preventDefault(); onSubmit(); }} />
