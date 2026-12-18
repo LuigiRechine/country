@@ -22,7 +22,7 @@ npm test                 # unitários; os de banco rodam se TEST_DATABASE_URL es
 npm run build
 ```
 
-Detalhes de banco, autenticação, pedidos e integração com o ERP: [PROJECT_STATUS.md](PROJECT_STATUS.md).
+Detalhes de banco, autenticação, pedidos, CEP, frete e integração com o ERP: [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Onde alterar
 - Contatos, endereço, horário e redes sociais: `config/store.ts`

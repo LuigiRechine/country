@@ -5,6 +5,8 @@ export interface FormState {
   /** Valores devolvidos ao formulário após erro (nunca inclui senhas). */
   values?: Record<string, string>;
   message?: string;
+  /** Dados devolvidos ao concluir (ex.: id do endereço salvo). */
+  data?: Record<string, string>;
 }
 
 /** Lê um FormData como objeto de textos (ignora arquivos). */

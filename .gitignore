@@ -43,3 +43,6 @@ next-env.d.ts
 
 # cliente do Prisma (gerado por `npm run db:generate`)
 /generated
+
+# configurações pessoais do Claude Code
+.claude/settings.local.json

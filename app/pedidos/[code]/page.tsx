@@ -10,6 +10,7 @@ import { formatBRL } from '@/lib/money';
 import { formatCep, formatDateTime } from '@/lib/format';
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL } from '@/lib/order-status';
 import { orderWhatsappUrl } from '@/lib/order-whatsapp';
+import { SHIPPING_PENDING_NOTICE } from '@/lib/shipping';
 import '@/styles/orderPage.css';
 
 export const metadata: Metadata = { title: 'Pedido' };
@@ -24,6 +25,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!order) notFound();
   const justCreated = (await searchParams).novo === '1';
   const awaiting = order.status === 'AWAITING_PAYMENT' && order.paymentStatus !== 'APPROVED';
+  const shippingPending = order.shippingStatus === 'PENDING_QUOTE';
   const shippingText = order.shippingStatus === 'FREE' ? 'Grátis' : order.shippingStatus === 'PAID' ? formatBRL(order.shippingCents ?? 0) : 'A calcular';
 
   return (
@@ -41,6 +43,12 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             </p>
           )}
 
+          {shippingPending && order.status !== 'CANCELLED' && (
+            <p className="order-banner order-banner--shipping" role="note">
+              <strong>Frete a calcular.</strong> {SHIPPING_PENDING_NOTICE} O total abaixo não inclui o frete e ainda não é definitivo.
+            </p>
+          )}
+
           <div className="order-statuses">
             <div><span>Pedido</span><strong>{ORDER_STATUS_LABEL[order.status]}</strong></div>
             <div><span>Pagamento</span><strong>{PAYMENT_STATUS_LABEL[order.paymentStatus]}</strong></div>
@@ -48,7 +56,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           </div>
 
           {awaiting && (
-            <a className="order-cta" href={orderWhatsappUrl(order.code, formatBRL(order.totalCents))} target="_blank" rel="noopener noreferrer">
+            <a className="order-cta" href={orderWhatsappUrl(order.code, formatBRL(order.totalCents), shippingPending)} target="_blank" rel="noopener noreferrer">
               Combinar pagamento pelo WhatsApp
             </a>
           )}
@@ -72,7 +80,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             {order.discountCents > 0 && <div className="order-line"><span>Desconto PIX</span><span>-{formatBRL(order.discountCents)}</span></div>}
             <div className="order-line"><span>Frete</span><span>{shippingText}</span></div>
             <div className="order-line order-line--total">
-              <span>{order.shippingStatus === 'PENDING_QUOTE' ? 'Total sem frete' : 'Total'}</span>
+              <span>{shippingPending ? 'Total parcial (sem frete)' : 'Total'}</span>
               <span>{formatBRL(order.totalCents)}</span>
             </div>
           </section>

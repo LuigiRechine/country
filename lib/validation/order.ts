@@ -19,3 +19,11 @@ export const createOrderSchema = z.object({
 });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+
+/** Prévia do checkout: o endereço é opcional (o frete por CEP só existe com endereço escolhido). */
+export const quoteOrderSchema = z.object({
+  items: createOrderSchema.shape.items,
+  paymentMethod: createOrderSchema.shape.paymentMethod,
+  installments: createOrderSchema.shape.installments,
+  addressId: z.string().min(1).optional(),
+});

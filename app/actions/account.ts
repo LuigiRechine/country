@@ -44,16 +44,16 @@ export async function saveAddressAction(_prev: FormState, formData: FormData): P
   const raw = formToObject(formData);
   const parsed = addressSchema.safeParse({ ...raw, isDefault: raw.isDefault === 'on' || raw.isDefault === 'true' });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values: raw };
+  let saved;
   try {
-    if (raw.id) await updateAddress(user.id, raw.id, parsed.data);
-    else await createAddress(user.id, parsed.data);
+    saved = raw.id ? await updateAddress(user.id, raw.id, parsed.data) : await createAddress(user.id, parsed.data);
   } catch (error) {
     if (isAppError(error)) return { error: error.message, values: raw };
     throw error;
   }
   revalidatePath('/minha-conta');
   revalidatePath('/checkout');
-  return done('Endereço salvo.');
+  return { ...done('Endereço salvo.'), data: { addressId: saved.id } };
 }
 
 export async function deleteAddressAction(addressId: string) {

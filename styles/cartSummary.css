@@ -111,3 +111,5 @@
   color: #8d6e5a;
 }
 .cart-summary-trust-item svg { color: #C9A227; flex-shrink: 0; }
+
+.cart-summary-pending { color: #92400E; font-weight: 600; }

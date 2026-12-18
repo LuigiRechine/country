@@ -36,11 +36,11 @@ describe.skipIf(!hasTestDb)('dados do cliente e endereços', () => {
   it('o primeiro endereço vira o padrão e só existe um padrão por vez', async () => {
     const user = await createTestUser();
     const first = await createAddress(user.id, input());
-    const second = await createAddress(user.id, input({ label: 'Trabalho' }));
+    const second = await createAddress(user.id, input({ label: 'Trabalho', number: '200' }));
     expect(first.isDefault).toBe(true);
     expect(second.isDefault).toBe(false);
 
-    const third = await createAddress(user.id, input({ label: 'Sítio', isDefault: true }));
+    const third = await createAddress(user.id, input({ label: 'Sítio', number: '300', isDefault: true }));
     const list = await listAddresses(user.id);
     expect(list.filter((a) => a.isDefault).map((a) => a.id)).toEqual([third.id]);
 
@@ -51,7 +51,7 @@ describe.skipIf(!hasTestDb)('dados do cliente e endereços', () => {
   it('edita e exclui; excluir o padrão promove outro endereço', async () => {
     const user = await createTestUser();
     const a = await createAddress(user.id, input());
-    const b = await createAddress(user.id, input({ label: 'Trabalho' }));
+    const b = await createAddress(user.id, input({ label: 'Trabalho', number: '200' }));
 
     const edited = await updateAddress(user.id, b.id, input({ label: 'Escritório', number: '500' }));
     expect(edited).toMatchObject({ label: 'Escritório', number: '500' });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidCep } from '@/lib/shipping/cep';
 
 const clean = (v: string) => v.trim().replace(/\s+/g, ' ');
 
@@ -25,7 +26,8 @@ export const password = z
 export const cep = z
   .string()
   .transform((v) => v.replace(/\D/g, ''))
-  .pipe(z.string().regex(/^\d{8}$/, 'CEP deve ter 8 números.'));
+  .pipe(z.string().regex(/^\d{8}$/, 'CEP deve ter 8 números.'))
+  .refine((v) => isValidCep(v), 'CEP inválido.');
 
 export const uf = z
   .string()

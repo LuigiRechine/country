@@ -225,6 +225,13 @@ model Product {
   erpData      Json?
   erpSyncedAt  DateTime?
 
+  /// Dados de envio. PENDENTE: ainda não informados pela loja, por isso ficam nulos
+  /// (nunca preencher com valores estimados). Servirão ao cálculo de frete por CEP.
+  weightGrams Int?
+  lengthMm    Int?
+  widthMm     Int?
+  heightMm    Int?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -314,15 +321,21 @@ model Order {
   paymentStatus PaymentStatus @default(PENDING)
   erpStatus     ErpSyncStatus @default(NOT_SENT)
 
-  subtotalCents  Int
-  discountCents  Int                 @default(0)
-  shippingStatus ShippingQuoteStatus
+  subtotalCents    Int
+  discountCents    Int                 @default(0)
+  shippingStatus   ShippingQuoteStatus
   /// Nulo quando o frete ainda não tem valor definido (PENDING_QUOTE).
-  shippingCents  Int?
+  shippingCents    Int?
+  /// Quem definiu o frete (ex.: free-shipping-rule, flat-rate, not-configured).
+  shippingProvider String?
+  /// Modalidade e prazo só são preenchidos quando um provedor real informar.
+  shippingService  String?
+  shippingDaysMin  Int?
+  shippingDaysMax  Int?
   /// Subtotal - desconto + frete. Se o frete está pendente, o total NÃO o inclui.
-  totalCents     Int
-  paymentMethod  PaymentMethod
-  installments   Int?
+  totalCents       Int
+  paymentMethod    PaymentMethod
+  installments     Int?
 
   /// Dados do cliente no momento da compra.
   customerName  String
@@ -342,6 +355,8 @@ model Order {
 
   /// Evita pedidos duplicados em tentativas repetidas. Único por cliente.
   idempotencyKey String
+  /// Resumo (SHA-256) do conteúdo pedido: a mesma chave com outro conteúdo é recusada.
+  requestHash    String?
 
   erpOrderId   String?   @unique
   erpAttempts  Int       @default(0)

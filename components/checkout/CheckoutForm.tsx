@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import AddressForm, { type AddressDto } from '@/components/account/AddressForm';
 import { COMMERCE, type PaymentMethod } from '@/config/commerce';
@@ -21,34 +21,34 @@ interface CheckoutFormProps {
 }
 
 const PAYMENT_LABEL: Record<PaymentMethod, { title: string; hint: string }> = {
-  pix: { title: 'PIX', hint: `Desconto de ${COMMERCE.pixDiscountPercent}%` },
+  pix: { title: 'PIX', hint: `Desconto de ${COMMERCE.pixDiscountPercent}% nos produtos` },
   card: { title: 'Cartão de crédito', hint: `Até ${COMMERCE.maxCardInstallments}x` },
 };
+
+type Mode = 'select' | 'new' | 'edit';
 
 export default function CheckoutForm({
   id, userName, addresses, addressId, paymentMethod, installments,
   onAddressChange, onPaymentChange, onInstallmentsChange, onSubmit,
 }: CheckoutFormProps) {
-  const [adding, setAdding] = useState(false);
-
-  // Garante um endereço selecionado válido (o padrão, ou o primeiro).
-  useEffect(() => {
-    if (addresses.length && !addresses.some((a) => a.id === addressId)) {
-      onAddressChange((addresses.find((a) => a.isDefault) ?? addresses[0]).id);
-    }
-  }, [addresses, addressId, onAddressChange]);
+  const [mode, setMode] = useState<Mode>('select');
+  const selected = addresses.find((a) => a.id === addressId);
+  // Sem nenhum endereço cadastrado, o formulário de novo endereço já aparece aberto.
+  const effectiveMode: Mode = addresses.length === 0 ? 'new' : mode;
 
   return (
-    <form id={id} className="checkout-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
+    // Container (não <form>): o formulário de endereço fica aqui dentro e HTML não permite
+    // formulários aninhados. O envio do pedido usa o <form> vazio no final, ligado ao botão do resumo.
+    <div className="checkout-form">
       <h2>Endereço de Entrega</h2>
 
       {addresses.length > 0 && (
         <div className="address-options" role="radiogroup" aria-label="Endereço de entrega">
           {addresses.map((a) => (
             <label key={a.id} className={`address-option ${addressId === a.id ? 'active' : ''}`}>
-              <input type="radio" name="address" value={a.id} checked={addressId === a.id} onChange={() => onAddressChange(a.id)} />
+              <input type="radio" name="address" value={a.id} checked={addressId === a.id} onChange={() => { onAddressChange(a.id); setMode('select'); }} />
               <span>
-                <strong>{a.label || a.recipient}</strong>
+                <strong>{a.label || a.recipient}{addressId === a.id && <span className="badge-default">Entrega nesta compra</span>}</strong>
                 <span>{a.recipient}</span>
                 <span>{a.street}, {a.number}{a.complement ? ` – ${a.complement}` : ''} – {a.district}</span>
                 <span>{a.city}/{a.state} • CEP {formatCep(a.cep)}</span>
@@ -58,11 +58,25 @@ export default function CheckoutForm({
         </div>
       )}
 
-      {adding || addresses.length === 0 ? (
-        <AddressForm defaultRecipient={userName} onSaved={() => setAdding(false)} onCancel={addresses.length ? () => setAdding(false) : undefined} />
-      ) : (
+      {effectiveMode === 'new' && (
+        <AddressForm
+          defaultRecipient={userName}
+          onSaved={(savedId) => { if (savedId) onAddressChange(savedId); setMode('select'); }}
+          onCancel={addresses.length ? () => setMode('select') : undefined}
+        />
+      )}
+      {effectiveMode === 'edit' && selected && (
+        <AddressForm
+          key={selected.id}
+          address={selected}
+          onSaved={(savedId) => { if (savedId) onAddressChange(savedId); setMode('select'); }}
+          onCancel={() => setMode('select')}
+        />
+      )}
+      {effectiveMode === 'select' && addresses.length > 0 && (
         <p className="checkout-address-links">
-          <button type="button" className="ghost-btn" onClick={() => setAdding(true)}>Usar outro endereço</button>{' '}
+          <button type="button" className="ghost-btn" onClick={() => setMode('new')}>Usar outro endereço</button>
+          {selected && <button type="button" className="ghost-btn" onClick={() => setMode('edit')}>Editar este endereço</button>}
           <Link href="/minha-conta?aba=enderecos" className="auth-link">Gerenciar endereços</Link>
         </p>
       )}
@@ -100,6 +114,8 @@ export default function CheckoutForm({
       <p className="pix-info">
         O pagamento online ainda não está disponível. Depois de registrar o pedido, combine o pagamento com a loja pelo WhatsApp.
       </p>
-    </form>
+
+      <form id={id} onSubmit={(e) => { e.preventDefault(); onSubmit(); }} />
+    </div>
   );
 }

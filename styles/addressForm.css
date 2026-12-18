@@ -1,0 +1,60 @@
+/* Estilos compartilhados dos formulários de endereço (conta e checkout). */
+.edit-btn {
+  margin-top: 20px;
+  padding: 12px 28px;
+  background: #C9A227;
+  color: #3E2723; /* Força o texto marrom sobre o dourado */
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.edit-btn:hover {
+  background: #b59020; /* Dourado um pouco mais escuro */
+}
+.form-two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; font-size: 0.95rem; }
+.checkbox-row input { width: auto; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ghost-btn {
+  padding: 10px 18px;
+  border: 1.5px solid #3E2723;
+  border-radius: 10px;
+  background: transparent;
+  color: #3E2723;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ghost-btn:hover { background: #fdfbf7; }
+.ghost-btn--danger { border-color: #B91C1C; color: #B91C1C; }
+.badge-default {
+  margin-left: 10px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #C9A227;
+  color: #3E2723;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* --- Consulta de CEP --- */
+.cep-row { display: flex; gap: 10px; align-items: stretch; }
+.cep-row input { flex: 1; min-width: 0; }
+.cep-btn { white-space: nowrap; padding: 10px 14px; }
+.cep-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cep-status { min-height: 1.3em; margin-top: 6px; font-size: 0.88rem; color: #5D4037; }
+.cep-status:empty { min-height: 0; margin: 0; }
+.cep-status--loading { color: #8d6e5a; }
+.cep-status--found { color: #166534; }
+.cep-status--partial { color: #92400E; }
+.cep-status--error { color: #B91C1C; }
+
+@media (max-width: 600px) {
+  .form-two-cols { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .cep-row { flex-direction: column; }
+  .cep-btn { width: 100%; }
+}

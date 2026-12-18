@@ -15,9 +15,31 @@ export async function updateProfile(userId: string, data: { name: string; phone:
 export const listAddresses = (userId: string) =>
   prisma.address.findMany({ where: { userId }, orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }] });
 
+const norm = (v: string | null | undefined) =>
+  (v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** Dois endereços são equivalentes se tudo, exceto a identificação (label), for igual. */
+export const sameAddress = (a: AddressInput, b: AddressInput) =>
+  a.cep === b.cep && a.state === b.state &&
+  [['street'], ['number'], ['complement'], ['district'], ['city'], ['recipient']].every(([k]) =>
+    norm(a[k as keyof AddressInput] as string | null) === norm(b[k as keyof AddressInput] as string | null));
+
+/**
+ * Cria um endereço, evitando duplicatas: se o cliente já tem um idêntico (mesmo CEP, rua,
+ * número, complemento, bairro, cidade, UF e destinatário), devolve o existente.
+ */
 export async function createAddress(userId: string, input: AddressInput) {
   return prisma.$transaction(async (tx) => {
-    const count = await tx.address.count({ where: { userId } });
+    const all = await tx.address.findMany({ where: { userId } });
+    const equivalent = all.find((a) => sameAddress(a as unknown as AddressInput, input));
+    if (equivalent) {
+      if (input.isDefault && !equivalent.isDefault) {
+        await tx.address.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } });
+        return tx.address.update({ where: { id: equivalent.id }, data: { isDefault: true } });
+      }
+      return equivalent;
+    }
+    const count = all.length;
     if (count >= MAX_ADDRESSES) {
       throw new AppError('ADDRESS_LIMIT', `Você pode cadastrar até ${MAX_ADDRESSES} endereços.`, 422);
     }

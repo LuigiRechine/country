@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
@@ -9,7 +9,8 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import CheckoutSummary from '@/components/checkout/CheckoutSummary';
 import CheckoutForm from '@/components/checkout/CheckoutForm';
 import type { AddressDto } from '@/components/account/AddressForm';
-import { createOrderAction } from '@/app/actions/orders';
+import { createOrderAction, quoteOrderAction } from '@/app/actions/orders';
+import type { OrderQuote } from '@/lib/services/order-service';
 import { useCart } from '@/context/CartContext';
 import type { PaymentMethod } from '@/config/commerce';
 import '@/styles/checkout.css';
@@ -17,32 +18,71 @@ import '@/styles/checkout.css';
 const FORM_ID = 'checkout-form';
 
 export default function CheckoutClient({ userName, addresses }: { userName: string; addresses: AddressDto[] }) {
-  const { items: cart, subtotalCents, hydrated, clearCart } = useCart();
+  const { items: cart, hydrated, clearCart } = useCart();
   const router = useRouter();
   const [addressId, setAddressId] = useState(addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id ?? '');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
   const [installments, setInstallments] = useState(1);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // A mesma chave em tentativas repetidas devolve o mesmo pedido (sem duplicar).
-  const idempotencyKey = useRef(crypto.randomUUID());
 
+  // Garante um endereço válido quando a lista muda (ex.: o selecionado foi alterado ou removido).
+  const validAddressId = addresses.some((a) => a.id === addressId) ? addressId : (addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id ?? '');
+
+  // O navegador envia só produto, cor, tamanho e quantidade. Preços, desconto e frete são do servidor.
+  const items = useMemo(
+    () => cart.map((i) => ({ productId: i.productId, color: i.cor, size: i.tamanho, quantity: i.quantidade })),
+    [cart],
+  );
+  const orderInput = useMemo(
+    () => ({ items, addressId: validAddressId, paymentMethod: paymentMethod === 'pix' ? ('PIX' as const) : ('CREDIT_CARD' as const), installments: paymentMethod === 'card' ? installments : undefined }),
+    [items, validAddressId, paymentMethod, installments],
+  );
+  const fingerprint = JSON.stringify(orderInput);
+
+  // Prévia calculada pelo servidor (a mesma função que cria o pedido).
+  const [quote, setQuote] = useState<OrderQuote | null>(null);
+  const [quoting, setQuoting] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const quoteSeq = useRef(0);
+  useEffect(() => {
+    if (!hydrated || items.length === 0) return;
+    const seq = ++quoteSeq.current;
+    const timer = setTimeout(async () => {
+      setQuoting(true);
+      const result = await quoteOrderAction({ ...orderInput, addressId: orderInput.addressId || undefined });
+      if (seq !== quoteSeq.current) return; // resposta antiga
+      setQuoting(false);
+      if (result.ok) { setQuote(result.quote); setQuoteError(null); return; }
+      if (result.code === 'UNAUTHENTICATED') { router.push('/login?next=/checkout'); return; }
+      setQuote(null);
+      setQuoteError(result.error);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [hydrated, items.length, orderInput, router]);
+
+  // Tentativas IDÊNTICAS reutilizam a mesma chave (e nunca duplicam o pedido); se qualquer
+  // dado mudar, uma chave nova é gerada.
+  const keyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const currentKey = () => {
+    if (keyRef.current?.fingerprint !== fingerprint) keyRef.current = { fingerprint, key: crypto.randomUUID() };
+    return keyRef.current.key;
+  };
+
+  const submitting = useRef(false);
   const handleSubmit = async () => {
-    if (!addressId) { setError('Escolha ou cadastre um endereço de entrega.'); return; }
+    if (submitting.current) return; // bloqueia cliques repetidos antes mesmo do React atualizar o botão
+    if (!validAddressId) { setError('Escolha ou cadastre um endereço de entrega.'); return; }
+    submitting.current = true;
     setPending(true);
     setError(null);
-    const result = await createOrderAction({
-      items: cart.map((i) => ({ productId: i.productId, color: i.cor, size: i.tamanho, quantity: i.quantidade })),
-      addressId,
-      paymentMethod: paymentMethod === 'pix' ? 'PIX' : 'CREDIT_CARD',
-      installments: paymentMethod === 'card' ? installments : undefined,
-      idempotencyKey: idempotencyKey.current,
-    });
+    const result = await createOrderAction({ ...orderInput, addressId: validAddressId, idempotencyKey: currentKey() });
     if (result.ok) {
       clearCart();
       router.push(`/pedidos/${result.code}?novo=1`);
       return;
     }
+    submitting.current = false;
     setPending(false);
     if (result.code === 'UNAUTHENTICATED') { router.push('/login?next=/checkout'); return; }
     setError(result.error);
@@ -82,7 +122,7 @@ export default function CheckoutClient({ userName, addresses }: { userName: stri
                 id={FORM_ID}
                 userName={userName}
                 addresses={addresses}
-                addressId={addressId}
+                addressId={validAddressId}
                 paymentMethod={paymentMethod}
                 installments={installments}
                 onAddressChange={setAddressId}
@@ -94,12 +134,13 @@ export default function CheckoutClient({ userName, addresses }: { userName: stri
             <div className="checkout-right">
               <CheckoutSummary
                 cart={cart}
-                subtotalCents={subtotalCents}
                 paymentMethod={paymentMethod}
+                quote={quote}
+                quoting={quoting}
                 formId={FORM_ID}
                 pending={pending}
-                disabled={!addressId}
-                error={error}
+                disabled={!validAddressId || Boolean(quoteError)}
+                error={error ?? quoteError}
               />
             </div>
           </div>

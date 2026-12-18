@@ -6,7 +6,7 @@ import { useCart } from '@/context/CartContext';
 import { COMMERCE } from '@/config/commerce';
 import { formatBRL } from '@/lib/money';
 import { installmentsLabel, orderTotals } from '@/lib/pricing';
-import { remainingForFreeShipping, shippingLabel } from '@/lib/shipping';
+import { SHIPPING_PENDING_NOTICE, remainingForFreeShipping, shippingLabel } from '@/lib/shipping';
 import '@/styles/cartSummary.css';
 
 export default function CartSummary() {
@@ -58,6 +58,7 @@ export default function CartSummary() {
           <span>{shipping.status === 'pending' ? 'Total sem frete' : 'Total'}</span>
           <span>{formatBRL(totalCents)}</span>
         </div>
+        {shipping.status === 'pending' && <p className="cart-summary-parcelas cart-summary-pending" role="note">{SHIPPING_PENDING_NOTICE}</p>}
         <p className="cart-summary-parcelas">
           {COMMERCE.pixDiscountPercent}% de desconto nos produtos no PIX, ou {installmentsLabel()}
         </p>

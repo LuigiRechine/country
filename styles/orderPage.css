@@ -16,3 +16,5 @@
 .order-line p { color: #8d6e5a; font-size: 0.9rem; }
 .order-line--total { font-weight: 700; font-size: 1.1rem; }
 .order-date { color: #8d6e5a; font-size: 0.85rem; white-space: nowrap; }
+
+.order-banner--shipping { background: #fff; border-style: dashed; }

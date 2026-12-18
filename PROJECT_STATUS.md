@@ -1,8 +1,8 @@
 # PROJECT_STATUS — Estação Country
 
-Atualizado em 16/12/2026. **Etapas 1, 2 e 3 (Parte 3: banco, contas e camada de ERP) concluídas.** A próxima etapa aguarda autorização.
+Atualizado em 18/12/2026. **Etapas 1 a 4 concluídas (a Parte 4 é o checkout com CEP e a estrutura de frete).** A Parte 5 aguarda autorização.
 
-> **A integração real com o ERP continua PENDENTE.** Existe apenas a camada genérica e um adaptador provisório que NÃO está conectado a nenhum ERP. O pagamento online (Mercado Pago) também continua pendente.
+> **Continuam PENDENTES, e não estão implementados:** a integração real com o ERP (existe só a camada genérica e um adaptador provisório que NÃO está conectado a nenhum ERP), o pagamento online (Mercado Pago) e um provedor real de frete (existe só a estrutura e um provedor provisório **sem tarifa**: o frete abaixo de R$ 399 fica "a calcular").
 
 ## Regras comerciais oficiais
 
@@ -30,7 +30,7 @@ Não inventar informações comerciais que não foram fornecidas.
 ## Como fica o pedido por enquanto
 O cliente cria a conta (ou entra), escolhe um endereço salvo e a forma de pagamento (PIX ou cartão) e clica em **Registrar pedido**.
 O pedido é gravado no banco como *Aguardando pagamento* (pagamento *Pendente*, ERP *Não enviado*) e a tela do pedido leva ao WhatsApp da loja, com o código do pedido, para combinar o pagamento.
-Nada é marcado como pago ou enviado ao ERP automaticamente. Quando o Mercado Pago for integrado, ele atualiza o pagamento pelo serviço `applyPaymentUpdate`.
+Se o frete ainda não tem valor (pedido abaixo de R$ 399), o pedido é gravado como *frete a calcular*, com total parcial sem frete, e a tela e a mensagem do WhatsApp dizem que **a loja confirmará o valor final**. Nada é marcado como pago ou enviado ao ERP automaticamente. Quando o Mercado Pago for integrado, ele atualiza o pagamento pelo serviço `applyPaymentUpdate`.
 `/checkout/sucesso` continua redirecionando para `/carrinho`; o visual de confirmação está em `components/checkout/OrderConfirmation.tsx` para quando houver pagamento confirmado.
 
 ## Feito na Etapa 1
@@ -182,10 +182,10 @@ npm run dev
 
 ### Como testar os fluxos
 ```bash
-npm test                          # sem TEST_DATABASE_URL: 22 testes unitários; os de banco são pulados
+npm test                          # sem TEST_DATABASE_URL: 55 testes unitários; os de banco são pulados
 # com banco de testes (defina TEST_DATABASE_URL e aplique as migrações nele):
 DATABASE_URL=$TEST_DATABASE_URL npm run db:deploy
-npm test                          # 112 testes, incluindo os de integração
+npm test                          # 174 testes, incluindo os de integração
 ```
 Teste manual: cadastre-se em `/cadastro`, adicione um produto, finalize em `/checkout` e abra o pedido. Para o ERP: `curl -H "Authorization: Bearer $INTERNAL_API_TOKEN" http://localhost:3000/api/integrations/erp/status`.
 
@@ -207,12 +207,74 @@ Teste manual: cadastre-se em `/cadastro`, adicione um produto, finalize em `/che
 - **Recuperação de senha por e-mail, verificação de e-mail e e-mails de pedido:** dependem de um serviço de e-mail.
 - **Favoritos:** aba ainda sem funcionalidade.
 - **Vitrine lê `data/products.ts`**, não o banco.
-- **Frete por CEP e valor do frete pago:** estrutura em `lib/shipping.ts`; valor não definido.
+- **Frete por CEP e valor do frete pago:** estrutura pronta em `lib/shipping/` (veja a Etapa 4); valor não definido.
 - **Painel administrativo:** não existe. Por isso há o papel `ADMIN` no banco, mas nenhuma tela o usa.
 - **Limites de tentativas** usam o IP informado pelo proxy (`x-forwarded-for`); em produção, publique atrás de um proxy confiável.
 
 ### O que depende da documentação real do ERP
 Autenticação e URLs; formato de produtos, estoque e pedidos; como o ERP identifica clientes, produtos e variações (e o mapeamento SKU ↔ código do ERP); quando e como o ERP baixa o estoque; vocabulário de status de pedido e como eventos chegam ao site (webhook, consulta periódica ou ambos); idempotência e limites do ERP. Com isso, basta criar um adaptador em `lib/erp/adapters/`, registrá-lo em `lib/erp/index.ts` e ajustar o `parseInbound`; rotas, serviços, páginas e testes de contrato já existem.
+
+## Etapa 4 — Checkout, CEP e estrutura de frete (concluída)
+
+> **O que NÃO está implementado:** nenhum provedor real de frete (Correios, Melhor Envio etc.), nenhuma tarifa, nenhum prazo de entrega e nenhum peso/dimensão de produto. A estrutura está pronta e o provedor provisório **nunca devolve tarifa**: abaixo de R$ 399 o frete fica "a calcular".
+
+### Consulta de CEP: ViaCEP
+- **Serviço escolhido: ViaCEP** (https://viacep.com.br), gratuito e sem chave de API. Conferi na documentação oficial: `GET /ws/{cep}/json/`; CEP inexistente responde `{"erro": "true"}`; formato inválido responde 400; o próprio site avisa que uso massivo pode ser bloqueado.
+- **A consulta é feita pelo servidor**, em `GET /api/cep/[cep]`, e não pelo navegador. Assim o formato é validado no servidor, há cache (24 h para CEP encontrado, 1 h para inexistente; falhas nunca são guardadas), limite de 60 consultas por IP a cada 10 minutos e nenhuma dependência de CORS. Consultas simultâneas do mesmo CEP viram uma só.
+- **Tratamento de problemas:** CEP inválido (400), inexistente (404), serviço fora do ar (503), lentidão (504, tempo máximo de 4 s, configurável), resposta quebrada ou grande demais (tratada como indisponível), campos vazios (CEP geral de município: preenche cidade e UF e avisa que rua/bairro são manuais). Texto vindo do serviço é limpo (caracteres de controle) e limitado em tamanho.
+- **Uma falha nunca impede o endereço manual:** os campos continuam editáveis e o botão de salvar nunca é bloqueado. O que o cliente digitou não é sobrescrito por uma nova consulta.
+- **Troca de serviço:** a interface `CepProvider` (`lib/cep/provider.ts`) permite trocar ou acrescentar um serviço de reserva sem mexer em telas.
+- **Validação no servidor:** além da consulta, todo CEP salvo passa por `isValidCep` (8 dígitos e faixa dos Correios, a partir de 01000-000) no cadastro de endereço.
+- **Limitação deste teste:** meu ambiente não acessa a internet, então **o ViaCEP real não foi chamado**. Os testes usam respostas simuladas no formato documentado (testes unitários) e um servidor de mentira com o mesmo formato (roteiro no navegador). Faça uma consulta real na sua máquina (`/api/cep/18200170`) para confirmar.
+
+### Estrutura de frete (`lib/shipping/`)
+- `index.ts`: regra comercial pura, usada igualmente por carrinho, checkout, página do produto e servidor (`quoteShipping`, `remainingForFreeShipping`, `SHIPPING_PENDING_NOTICE`, tipos `ShippingRequest` e `ShippingItem`). A antiga `lib/shipping.ts` virou este módulo, sem estruturas paralelas.
+- `provider.ts`: interface `ShippingProvider` (mesma ideia dos adaptadores do ERP), com `ShippingOption` (modalidade, valor, prazo estimado, transportadora).
+- `providers/not-configured.ts`: **provedor provisório, sem tarifa**. `providers/flat-rate.ts`: tarifa única, só existe se `COMMERCE.paidShippingFeeCents` tiver um valor real.
+- `registry.ts`: escolhe o provedor ativo. `calculate.ts` (servidor): aplica a regra e consulta o provedor.
+- **Regras (testadas):** subtotal ≥ R$ 399,00 → frete grátis, sem consultar provedor; abaixo disso, sem tarifa → `pending` (valor `null`), com tarifa → `paid`. O limite usa o subtotal **antes** do desconto PIX. O desconto PIX (5%) incide só nos produtos. Com frete pendente o total é **parcial** e a tela diz que ainda não é definitivo.
+- **Preparado para o futuro:** a requisição aceita CEP de origem (por padrão o da loja, `config/store.ts`), CEP de destino, itens com peso e dimensões, e a resposta aceita modalidades e prazos. `missingShippingData` lista o que falta no catálogo.
+- **Banco** (migração `20261216000000_shipping_fields`): `Product.weightGrams/lengthMm/widthMm/heightMm` (todos **nulos**: a loja não informou nada e nada foi estimado) e, no pedido, `shippingProvider`, `shippingService`, `shippingDaysMin/Max` e `requestHash`. Prazo e modalidade só são preenchidos quando um provedor real os informar.
+
+### Alterações no checkout
+- **Endereço:** CEP com máscara e consulta automática ao completar 8 dígitos (e botão "Buscar CEP"); rua, bairro, cidade e UF preenchidos quando disponíveis; número e complemento manuais; feedback de carregamento. No checkout o cliente seleciona um endereço salvo, cadastra outro, ou edita o selecionado, e o endereço usado na compra fica indicado. **Endereços idênticos não são duplicados** (ignora acentos, maiúsculas e a identificação). O pedido continua guardando uma **cópia** do endereço.
+- **Valores calculados no servidor:** a prévia do checkout (`quoteOrderAction`) e a criação do pedido usam a **mesma função** (`quoteOrder`), em centavos, com preços do banco. O navegador só envia produto, cor, tamanho, quantidade, forma de pagamento e o id do endereço; preço, desconto, frete e total enviados são descartados. Se os preços locais estiverem desatualizados, o resumo avisa.
+- **Resumo:** produtos com variação (cor e tamanho) e quantidade, subtotal, desconto PIX (só nos produtos), frete grátis ou "a calcular", total (ou "total parcial"), aviso de frete pendente e quanto falta para o frete grátis. Cartão: "em até 10x", sem prometer "sem juros".
+- **Carrinho e página do produto:** mesmas regras e mesmo aviso. A caixa de CEP do produto agora confirma a cidade pelo serviço (se o serviço falhar, ainda mostra o frete) e diz "frete a calcular" quando for o caso.
+- **Pedido e WhatsApp:** pedido com frete pendente é registrado como `PENDING_QUOTE` (nunca vira frete grátis), ganha o evento "Frete a calcular" na linha do tempo e a tela e a mensagem do WhatsApp avisam que a loja confirmará o valor. Continua `AWAITING_PAYMENT` / `PENDING` / `NOT_SENT`: nunca pago nem enviado ao ERP.
+- **Cliques repetidos e idempotência:** botão bloqueado durante o envio; a chave de idempotência só é reaproveitada para a mesma tentativa (se algo mudar, gera outra); e o servidor **recusa a mesma chave com conteúdo diferente** (`IDEMPOTENCY_KEY_REUSED`, 409), além de devolver o mesmo pedido para a mesma chave e o mesmo conteúdo.
+
+### Rotas criadas ou modificadas
+| Rota | O que mudou |
+| --- | --- |
+| `GET /api/cep/[cep]` | **nova**: consulta de CEP pelo servidor (cache, limite por IP, erros padronizados) |
+| `GET /api/integrations/erp/orders` | novo filtro `?shippingStatus=PENDING_QUOTE` e o status do frete na lista, para a loja localizar pedidos com frete a confirmar |
+| Ação `quoteOrderAction` | **nova**: prévia dos valores do checkout (exige login; o endereço precisa ser do cliente) |
+| Ação `saveAddressAction` | devolve o id do endereço salvo e não duplica endereços idênticos |
+
+### Variáveis de ambiente novas (opcionais)
+`VIACEP_BASE_URL` (padrão `https://viacep.com.br/ws`; serve para testes) e `CEP_TIMEOUT_MS` (padrão 4000, entre 500 e 15000). Modelo em `.env.example`.
+
+### Testes realizados
+- **174 testes automatizados passando** (55 unitários, que rodam sem banco, e 119 de integração em PostgreSQL 16), dos quais 62 são novos: formato do CEP; ViaCEP com respostas simuladas (sucesso, inexistente, HTTP 400/5xx/429, campos vazios, JSON quebrado, resposta grande, falha de rede, tempo esgotado, limpeza de texto); serviço de CEP (inválido, inexistente, indisponível, cache, consultas simultâneas); regra de frete (limite de R$ 399, sem tarifa, tarifa fixa, várias opções, provedor com falha, CEP de origem e destino, dados faltantes); desconto PIX só nos produtos e limite antes do desconto; paridade entre carrinho e servidor; frete pendente, grátis e pago gravados no pedido; manipulação de preço, desconto, frete e total pelo navegador; idempotência com conteúdo diferente e simultânea; endereços (duplicados, isolamento entre clientes, cópia no pedido, edição); rota `/api/cep` (válido, inválido, inexistente, falha, geral, limite por IP, erro interno sem vazar detalhes).
+- **Roteiro no navegador** (servidor de produção, banco real e ViaCEP simulado, 48 verificações) e o roteiro da Parte 3, repetido: tudo passou. Layout conferido em 320, 360, 768 e 1280 px.
+- `npx tsc --noEmit`, `npm run lint` e `npm run build` (sem banco) sem erros; `npm audit` sem vulnerabilidades em produção.
+- **Bugs encontrados pelos próprios testes e corrigidos:** formulários aninhados no checkout (o formulário de endereço ficava **dentro** do formulário do pedido; o navegador enviava o formulário errado e o endereço não era salvo no checkout, defeito que vinha da Parte 3); UF inválida aceita por truncamento; estilos dos botões e do CEP ausentes no checkout. Dois testes antigos de endereço foram ajustados porque criavam endereços idênticos que só diferiam pelo nome, o que agora é (intencionalmente) tratado como duplicata.
+- **A migração desta etapa também foi escrita à mão**, no padrão do Prisma, pelo mesmo motivo da Parte 3. Rode `npm run db:migrate` e confirme que o Prisma não propõe migração nova.
+
+### O que ainda depende de informações comerciais
+- **Valor do frete abaixo de R$ 399** (tarifa única, tabela por região ou provedor): hoje fica "a calcular". Quando houver tarifa fixa, basta preencher `COMMERCE.paidShippingFeeCents`.
+- **Como a loja confirma o frete de pedidos pendentes**: hoje o cliente combina com a loja pelo WhatsApp e não existe ferramenta para registrar o valor no pedido (depende de decisão da loja; no painel administrativo ou numa rota de operador).
+- **Peso e dimensões** (embalagem) de cada produto, e **prazo de entrega**: nada foi estimado.
+- **Prazo de produção** e condições do parcelamento em até 10x (juros), como antes.
+
+### O que ainda depende de um provedor real de frete
+Escolher e contratar (Correios, Melhor Envio, transportadora própria etc.), credenciais, regras de embalagem, e implementar a classe em `lib/shipping/providers/` registrando-a em `lib/shipping/registry.ts`. As telas, o pedido, as rotas e os testes de regra já funcionam com qualquer provedor.
+
+### Riscos e limites conhecidos
+- O ViaCEP é gratuito e sem garantia de disponibilidade; para uso em produção em escala, vale um serviço de reserva (a interface já permite).
+- O limite por IP usa `x-forwarded-for`: publique atrás de um proxy confiável.
+- O CEP é validado quanto ao formato e à existência (quando o serviço responde), mas **não** se o CEP pertence à UF informada.
 
 ## Pendências comerciais (aguardam os proprietários)
 1. **Instagram e Facebook oficiais.** Em `STORE.social`, trocar `null` pelo endereço para os ícones voltarem ao rodapé e ao contato. Os dois perfis usados antes eram diferentes entre si (`estacao.country` no rodapé e `estacaocountry` no contato).
@@ -220,7 +282,7 @@ Autenticação e URLs; formato de produtos, estoque e pedidos; como o ERP identi
 3. **Política de trocas.** Confirmar o prazo de 7 dias, a primeira troca com reenvio grátis e as condições do produto. O texto antigo está em `docs/pendencias/politica-de-trocas-original.md`.
 4. **Cartão de débito.** Removido dos textos. Se for aceito, incluir em `COMMERCE.paymentMethods` e nas páginas.
 5. **Garantia e cancelamento.** Textos definitivos. Hoje as páginas citam só o CDC e a orientação de falar com a equipe.
-6. **Frete pago, prazo de produção e aprovação do pedido pelo WhatsApp** (da Etapa 1).
+6. **Frete pago** (valor ou tabela), **peso e dimensões dos produtos**, **prazo de entrega**, **prazo de produção** e **aprovação do pedido pelo WhatsApp** como solução provisória.
 7. **Fotos** dos produtos 6, 9, 11, 13, 15 e 16.
 
 ### Pontos que recomendo validar com a contabilidade ou um advogado (não alterados)
@@ -243,7 +305,7 @@ Autenticação e URLs; formato de produtos, estoque e pedidos; como o ERP identi
 1. Estabilização — **concluída**
 2. Conteúdo e consistência — **concluída**
 3. Banco, contas, pedidos e camada genérica de ERP — **concluída** (integração real pendente)
-4. Checkout e frete por CEP
+4. Checkout, consulta de CEP e estrutura de frete — **concluída** (provedor real de frete e tarifas pendentes)
 5. Mercado Pago (respeitando PIX 5%, 10x e sem boleto)
 6. Integração real com o ERP (depende da documentação)
 7. Administração

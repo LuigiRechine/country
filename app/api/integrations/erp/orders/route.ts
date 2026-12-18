@@ -9,18 +9,19 @@ export const dynamic = 'force-dynamic';
 const listSchema = z.object({
   erpStatus: z.enum(['NOT_SENT', 'QUEUED', 'SENT', 'FAILED']).optional(),
   paymentStatus: z.enum(['PENDING', 'IN_PROCESS', 'APPROVED', 'REJECTED', 'CANCELLED', 'REFUNDED']).optional(),
+  shippingStatus: z.enum(['FREE', 'PAID', 'PENDING_QUOTE']).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
 
-/** GET : lista pedidos do site com seus três status (útil para reenvios). */
+/** GET : lista pedidos do site com seus três status e o status do frete (ex.: ?shippingStatus=PENDING_QUOTE). */
 export const GET = route('internal', async (request, { requestId }) => {
   const q = listSchema.parse(Object.fromEntries(new URL(request.url).searchParams));
-  const where = { ...(q.erpStatus ? { erpStatus: q.erpStatus } : {}), ...(q.paymentStatus ? { paymentStatus: q.paymentStatus } : {}) };
+  const where = { ...(q.erpStatus ? { erpStatus: q.erpStatus } : {}), ...(q.paymentStatus ? { paymentStatus: q.paymentStatus } : {}), ...(q.shippingStatus ? { shippingStatus: q.shippingStatus } : {}) };
   const [items, total] = await Promise.all([
     prisma.order.findMany({
       where, orderBy: { createdAt: 'desc' }, skip: (q.page - 1) * q.pageSize, take: q.pageSize,
-      select: { id: true, code: true, status: true, paymentStatus: true, erpStatus: true, erpOrderId: true, totalCents: true, createdAt: true },
+      select: { id: true, code: true, status: true, paymentStatus: true, erpStatus: true, erpOrderId: true, shippingStatus: true, totalCents: true, createdAt: true },
     }),
     prisma.order.count({ where }),
   ]);

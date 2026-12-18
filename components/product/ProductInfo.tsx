@@ -7,7 +7,8 @@ import { STORE } from '@/config/store';
 import { MAX_QUANTITY } from '@/lib/cart';
 import { formatBRL, toCents } from '@/lib/money';
 import { installmentsLabel, pixPriceCents, productionTimeLabel } from '@/lib/pricing';
-import { isValidCep, normalizeCep, quoteShipping } from '@/lib/shipping';
+import { SHIPPING_PENDING_NOTICE, isValidCep, maskCep, normalizeCep, quoteShipping } from '@/lib/shipping';
+import { useCepLookup } from '@/lib/hooks/use-cep-lookup';
 import { whatsappUrl } from '@/lib/whatsapp';
 import type { Product } from '@/types/product';
 import '@/styles/info.css';
@@ -23,12 +24,21 @@ export default function ProductInfo({ product }: Props) {
   const [quantity, setQuantity] = useState(1);
   const [feedback, setFeedback] = useState<'missing-size' | 'added' | null>(null);
   const [cep, setCep] = useState('');
-  const [cepResult, setCepResult] = useState<'invalid' | 'valid' | null>(null);
+  const [cepChecked, setCepChecked] = useState<{ cep: string; place: string | null; invalid: boolean; message: string | null } | null>(null);
+  const { state: cepState, lookup, reset: resetCep } = useCepLookup();
 
   const priceCents = toCents(product.preco);
-  const shipping = quoteShipping({ subtotalCents: priceCents * quantity, cep });
+  const shipping = quoteShipping({ subtotalCents: priceCents * quantity });
   const production = productionTimeLabel();
   const fullStars = Math.floor(product.avaliacao);
+
+  const handleCep = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isValidCep(cep)) { setCepChecked({ cep, place: null, invalid: true, message: 'Digite um CEP com 8 números.' }); return; }
+    const result = await lookup(cep);
+    // Falha na consulta não impede de ver o frete: só informamos que o CEP não foi confirmado.
+    setCepChecked({ cep, place: result ? `${result.city}/${result.state}` : null, invalid: false, message: null });
+  };
 
   const handleBuy = () => {
     if (!selectedSize) {
@@ -130,11 +140,7 @@ export default function ProductInfo({ product }: Props) {
       {/* Frete */}
       <div className="shipping-section">
         <h4>🚚 Meios de Envio</h4>
-        <form
-          className="cep-box"
-          noValidate
-          onSubmit={(e) => { e.preventDefault(); setCepResult(isValidCep(cep) ? 'valid' : 'invalid'); }}
-        >
+        <form className="cep-box" noValidate onSubmit={handleCep}>
           <input
             type="text"
             inputMode="numeric"
@@ -143,24 +149,33 @@ export default function ProductInfo({ product }: Props) {
             aria-label="CEP"
             maxLength={9}
             className="cep-input"
-            value={cep}
-            onChange={(e) => { setCep(normalizeCep(e.target.value)); setCepResult(null); }}
+            value={maskCep(cep)}
+            onChange={(e) => { setCep(normalizeCep(e.target.value)); setCepChecked(null); resetCep(); }}
           />
-          <button type="submit" className="calculate-btn">CALCULAR</button>
+          <button type="submit" className="calculate-btn" disabled={cepState.status === 'loading'}>
+            {cepState.status === 'loading' ? 'BUSCANDO…' : 'CALCULAR'}
+          </button>
         </form>
-        <p className="cep-result" role="status">
-          {cepResult === 'invalid' && 'Digite um CEP com 8 números.'}
-          {cepResult === 'valid' && shipping.status === 'free' && 'Frete grátis para esta quantidade.'}
-          {cepResult === 'valid' && shipping.status === 'paid' && `Frete: ${formatBRL(shipping.amountCents)}`}
-          {cepResult === 'valid' && shipping.status === 'pending' && (
+        <div className="cep-result" role="status" aria-live="polite">
+          {cepChecked?.invalid && <p>{cepChecked.message}</p>}
+          {cepChecked && !cepChecked.invalid && (
             <>
-              O cálculo por CEP ainda não está disponível.{' '}
-              <a href={whatsappUrl(`Olá! Gostaria de saber o frete de "${product.nome}" para o CEP ${cep}.`)} target="_blank" rel="noopener noreferrer">
-                Consulte pelo WhatsApp
-              </a>.
+              {cepChecked.place
+                ? <p>Entrega para {cepChecked.place}.</p>
+                : <p>Não foi possível confirmar o CEP agora. {cepState.status === 'error' ? cepState.message.replace(/ Você pode preencher.*$/, '') : ''}</p>}
+              {shipping.status === 'free' && <p>Frete grátis para esta quantidade.</p>}
+              {shipping.status === 'paid' && <p>Frete: {formatBRL(shipping.amountCents)}</p>}
+              {shipping.status === 'pending' && (
+                <p>
+                  {SHIPPING_PENDING_NOTICE}{' '}
+                  <a href={whatsappUrl(`Olá! Gostaria de saber o frete de "${product.nome}" para o CEP ${cepChecked.cep}.`)} target="_blank" rel="noopener noreferrer">
+                    Consulte pelo WhatsApp
+                  </a>.
+                </p>
+              )}
             </>
           )}
-        </p>
+        </div>
         <a href={STORE.links.cepSearch} target="_blank" rel="noopener noreferrer" className="cep-link">
           Não sei meu CEP
         </a>

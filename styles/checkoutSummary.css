@@ -72,3 +72,19 @@
 }
 .checkout-error { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: #FEF2F2; border: 1.5px solid #FCA5A5; color: #991B1B; font-size: 0.92rem; }
 .finalizar-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.summary-item-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.summary-item-name small { display: flex; align-items: center; gap: 6px; color: #8d6e5a; font-size: 0.82rem; }
+.summary-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #d4c9b8; }
+.summary-free { color: #166534; font-weight: 700; }
+.checkout-notice {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #FFF8E1;
+  border: 1.5px solid #C9A227;
+  color: #3E2723;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.checkout-notice--ok { background: #F0FDF4; border-color: #86EFAC; color: #166534; }
