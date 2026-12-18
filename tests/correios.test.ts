@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SHIPPING_PACKAGES } from '@/config/shipping-packages';
+import { SHIPPING_PACKAGES, STANDARD_ORDER_PACKAGE } from '@/config/shipping-packages';
 import type { ShippingItem, ShippingRequest } from '@/lib/shipping';
 import { buildParcel } from '@/lib/shipping/parcel';
 import { CorreiosShippingProvider, parseCorreiosMoney, type CorreiosConfig } from '@/lib/shipping/providers/correios';
@@ -27,24 +27,43 @@ function fakeCorreios(handlers: { token?: () => Response; price?: (code: string,
 
 const config = (fetchImpl: typeof fetch, over: Partial<CorreiosConfig> = {}): CorreiosConfig => ({
   user: 'usuario', accessCode: 'codigo-de-acesso', postingCard: '0067599079', baseUrl: 'https://api.exemplo.test',
-  serviceCodes: { pac: '03298', sedex: '03220' }, fetchImpl, ...over,
+  serviceCodes: { pac: '03298', sedex: '03220' }, standardPackage: null, fetchImpl, ...over,
 });
 
-describe('pacote (tudo numa caixa só)', () => {
+describe('pacote padrão do contrato (todo pedido)', () => {
+  it('usa sempre 300 g e 100 × 100 × 50 mm, qualquer que seja o conteúdo', () => {
+    expect(STANDARD_ORDER_PACKAGE).toEqual({ weightGrams: 300, lengthMm: 100, widthMm: 100, heightMm: 50 });
+    const standard = { ok: true, parcel: { weightGrams: 300, lengthMm: 100, widthMm: 100, heightMm: 50 } };
+    expect(buildParcel([boxed()])).toEqual(standard);
+    expect(buildParcel([boxed({ quantity: 3 }), boxed({ productId: 2, category: 'Cintos' })])).toEqual(standard);
+    expect(buildParcel([boxed({ weightGrams: null, lengthMm: null, widthMm: null, heightMm: null, category: null })])).toEqual(standard);
+    expect(buildParcel([])).toEqual({ ok: false, missing: ['items'] });
+  });
+
+  it('o provedor envia o pacote padrão aos Correios (300 g, 10 × 10 × 5 cm)', async () => {
+    const fetchImpl = fakeCorreios();
+    const result = await new CorreiosShippingProvider(config(fetchImpl, { standardPackage: undefined })).quote(request({ items: [boxed({ quantity: 4 })] }));
+    expect(result.ok).toBe(true);
+    const q = new URL(String(fetchImpl.mock.calls.find((c) => String(c[0]).includes('/preco/'))![0])).searchParams;
+    expect([q.get('psObjeto'), q.get('comprimento'), q.get('largura'), q.get('altura')]).toEqual(['300', '10', '10', '5']);
+  });
+});
+
+describe('reserva sem pacote padrão (tudo numa caixa só)', () => {
   it('soma os pesos e usa a maior caixa por volume', () => {
     const result = buildParcel([
       boxed({ quantity: 2 }),
       boxed({ productId: 2, category: 'Cintos', weightGrams: 300, lengthMm: 300, widthMm: 120, heightMm: 60 }),
-    ]);
+    ], null);
     expect(result).toEqual({ ok: true, parcel: { weightGrams: 3300, lengthMm: 350, widthMm: 250, heightMm: 130 } });
   });
 
   it('sem medidas próprias usa a caixa da categoria; sem caixa informada, NÃO estima', () => {
     const noOwn = { weightGrams: null, lengthMm: null, widthMm: null, heightMm: null };
     expect(SHIPPING_PACKAGES.Botas).toBeNull(); // ainda não informado pela loja
-    expect(buildParcel([boxed({ ...noOwn })])).toEqual({ ok: false, missing: ['package:Botas'] });
-    expect(buildParcel([boxed({ ...noOwn, category: null })])).toEqual({ ok: false, missing: ['package'] });
-    expect(buildParcel([])).toEqual({ ok: false, missing: ['items'] });
+    expect(buildParcel([boxed({ ...noOwn })], null)).toEqual({ ok: false, missing: ['package:Botas'] });
+    expect(buildParcel([boxed({ ...noOwn, category: null })], null)).toEqual({ ok: false, missing: ['package'] });
+    expect(buildParcel([], null)).toEqual({ ok: false, missing: ['items'] });
   });
 });
 

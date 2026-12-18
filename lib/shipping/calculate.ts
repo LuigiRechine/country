@@ -5,6 +5,8 @@ import { COMMERCE, SHIPPING_SERVICES } from '@/config/commerce';
 import { normalizeCep, qualifiesForFreeShipping, type ShippingQuote, type ShippingRequest } from '@/lib/shipping';
 import type { ShippingOption, ShippingProvider } from '@/lib/shipping/provider';
 import { getShippingProvider } from '@/lib/shipping/registry';
+import { buildParcel } from '@/lib/shipping/parcel';
+import { STANDARD_ORDER_PACKAGE, type ShippingPackage } from '@/config/shipping-packages';
 
 export type ShippingPendingReason =
   | 'NO_RATE_CONFIGURED'
@@ -29,13 +31,16 @@ export interface ShippingCalculation {
   missingData: string[];
 }
 
-/** Lista o que falta no catálogo para um provedor real calcular por peso e dimensões. */
-export function missingShippingData(request: ShippingRequest): string[] {
+/**
+ * Lista o que falta para um provedor real calcular. O pacote segue a mesma regra do provedor
+ * (buildParcel): com o pacote padrão do contrato, peso e medidas dos produtos não fazem falta.
+ */
+export function missingShippingData(request: ShippingRequest, standard: ShippingPackage | null = STANDARD_ORDER_PACKAGE): string[] {
   const missing = new Set<string>();
   if (!request.destinationCep) missing.add('destinationCep');
-  for (const item of request.items ?? []) {
-    if (item.weightGrams === null) missing.add('weight');
-    if (item.lengthMm === null || item.widthMm === null || item.heightMm === null) missing.add('dimensions');
+  if (request.items?.length) {
+    const parcel = buildParcel(request.items, standard);
+    if (!parcel.ok) parcel.missing.forEach((m) => missing.add(m));
   }
   return [...missing];
 }

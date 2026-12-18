@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SHIPPING_SERVICES, type ShippingServiceId } from '@/config/commerce';
 import type { ShippingRequest } from '@/lib/shipping';
+import type { ShippingPackage } from '@/config/shipping-packages';
 import { buildParcel } from '@/lib/shipping/parcel';
 import type { ShippingOption, ShippingProvider, ShippingProviderResult } from '@/lib/shipping/provider';
 
@@ -26,6 +27,8 @@ export interface CorreiosConfig {
   baseUrl?: string;
   timeoutMs?: number;
   serviceCodes: Record<ShippingServiceId, string>;
+  /** Pacote fixo por pedido; omitido = o da configuração da loja. null = caixa por categoria. */
+  standardPackage?: ShippingPackage | null;
   fetchImpl?: typeof fetch;
 }
 
@@ -79,7 +82,7 @@ export class CorreiosShippingProvider implements ShippingProvider {
     if (!request.originCep || !request.destinationCep) {
       return { ok: false, code: 'MISSING_DATA', message: 'CEP de origem ou destino ausente.', missing: ['destinationCep'], retryable: false };
     }
-    const built = buildParcel(request.items);
+    const built = this.config.standardPackage === undefined ? buildParcel(request.items) : buildParcel(request.items, this.config.standardPackage);
     if (!built.ok) return { ok: false, code: 'MISSING_DATA', message: 'Faltam peso ou medidas da embalagem.', missing: built.missing, retryable: false };
     const { parcel } = built;
 

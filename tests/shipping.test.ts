@@ -163,10 +163,13 @@ describe('provedores de frete', () => {
     expect(quote).toHaveBeenCalledWith(expect.objectContaining({ originCep: STORE.address.cep.replace(/\D/g, ''), destinationCep: '01310100' }));
   });
 
-  it('lista o que falta no catálogo (peso e dimensões) sem inventar valores', () => {
-    expect(missingShippingData(request(1000, { items: [item] })).sort()).toEqual(['dimensions', 'weight']);
-    expect(missingShippingData({ subtotalCents: 1000, items: [item] })).toContain('destinationCep');
-    expect(missingShippingData(request(1000, { items: [{ ...item, weightGrams: 500, lengthMm: 300, widthMm: 200, heightMm: 100 }] }))).toEqual([]);
+  it('lista o que falta para calcular sem inventar valores (mesma regra de pacote do provedor)', () => {
+    // Com o pacote padrão do contrato, peso e medidas dos produtos não fazem falta.
+    expect(missingShippingData(request(1000, { items: [item] }))).toEqual([]);
+    expect(missingShippingData({ subtotalCents: 1000, items: [item] })).toEqual(['destinationCep']);
+    // Sem o pacote padrão: falta a caixa da categoria (ou do produto).
+    expect(missingShippingData(request(1000, { items: [item] }), null)).toEqual(['package']);
+    expect(missingShippingData(request(1000, { items: [{ ...item, weightGrams: 500, lengthMm: 300, widthMm: 200, heightMm: 100 }] }), null)).toEqual([]);
   });
 
   it('a regra síncrona (navegador) e a do servidor com tarifa fixa dão o mesmo resultado', async () => {
