@@ -31,7 +31,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const shippingPending = order.shippingStatus === 'PENDING_QUOTE';
   const panel = buildPaymentPanel(order);
   const payOnline = panel.eligible || (panel.reason === 'ALREADY_PAID' && panel.attempt !== null);
-  const shippingText = order.shippingStatus === 'FREE' ? 'Grátis' : order.shippingStatus === 'PAID' ? formatBRL(order.shippingCents ?? 0) : 'A calcular';
+  const shippingValue = order.shippingStatus === 'FREE' ? 'Grátis' : order.shippingStatus === 'PAID' ? formatBRL(order.shippingCents ?? 0) : 'A calcular';
+  const shippingText = order.shippingService && order.shippingStatus !== 'PENDING_QUOTE' ? `${shippingValue} (${order.shippingService})` : shippingValue;
+  const shippingDays = order.shippingDaysMax ? `Prazo dos Correios: até ${order.shippingDaysMax} ${order.shippingDaysMax === 1 ? 'dia' : 'dias'} após a postagem.` : null;
 
   return (
     <>
@@ -86,6 +88,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <div className="order-line"><span>Subtotal</span><span>{formatBRL(order.subtotalCents)}</span></div>
             {order.discountCents > 0 && <div className="order-line"><span>Desconto PIX</span><span>-{formatBRL(order.discountCents)}</span></div>}
             <div className="order-line"><span>Frete</span><span>{shippingText}</span></div>
+            {shippingDays && <p className="order-payment-note">{shippingDays}</p>}
             <div className="order-line order-line--total">
               <span>{shippingPending ? 'Total parcial (sem frete)' : 'Total'}</span>
               <span>{formatBRL(order.totalCents)}</span>

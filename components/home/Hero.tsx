@@ -47,7 +47,7 @@ export default function Hero() {
 
         {/* Benefícios */}
         <p className="hero-benefits">
-          <span>✓ Frete Grátis a partir de R$ {COMMERCE.freeShippingThresholdCents / 100}</span>
+          <span>✓ Frete Grátis a partir de R$ {COMMERCE.freeShippingThresholdCents / 100} (Sul, Sudeste e Centro-Oeste)</span>
           <span>✓ Parcelamento em até {COMMERCE.maxCardInstallments}x</span>
         </p>
       </div>

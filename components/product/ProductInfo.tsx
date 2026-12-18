@@ -7,7 +7,7 @@ import { STORE } from '@/config/store';
 import { MAX_QUANTITY } from '@/lib/cart';
 import { formatBRL, toCents } from '@/lib/money';
 import { installmentsLabel, pixPriceCents, productionTimeLabel } from '@/lib/pricing';
-import { SHIPPING_PENDING_NOTICE, isValidCep, maskCep, normalizeCep, quoteShipping } from '@/lib/shipping';
+import { FREE_SHIPPING_RULE_TEXT, isValidCep, maskCep, normalizeCep, quoteShipping } from '@/lib/shipping';
 import { useCepLookup } from '@/lib/hooks/use-cep-lookup';
 import { whatsappUrl } from '@/lib/whatsapp';
 import type { Product } from '@/types/product';
@@ -24,20 +24,20 @@ export default function ProductInfo({ product }: Props) {
   const [quantity, setQuantity] = useState(1);
   const [feedback, setFeedback] = useState<'missing-size' | 'added' | null>(null);
   const [cep, setCep] = useState('');
-  const [cepChecked, setCepChecked] = useState<{ cep: string; place: string | null; invalid: boolean; message: string | null } | null>(null);
+  const [cepChecked, setCepChecked] = useState<{ cep: string; place: string | null; state: string | null; invalid: boolean; message: string | null } | null>(null);
   const { state: cepState, lookup, reset: resetCep } = useCepLookup();
 
   const priceCents = toCents(product.preco);
-  const shipping = quoteShipping({ subtotalCents: priceCents * quantity });
+  const shipping = quoteShipping({ subtotalCents: priceCents * quantity, destinationState: cepChecked?.state ?? undefined });
   const production = productionTimeLabel();
   const fullStars = Math.floor(product.avaliacao);
 
   const handleCep = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isValidCep(cep)) { setCepChecked({ cep, place: null, invalid: true, message: 'Digite um CEP com 8 números.' }); return; }
+    if (!isValidCep(cep)) { setCepChecked({ cep, place: null, state: null, invalid: true, message: 'Digite um CEP com 8 números.' }); return; }
     const result = await lookup(cep);
     // Falha na consulta não impede de ver o frete: só informamos que o CEP não foi confirmado.
-    setCepChecked({ cep, place: result ? `${result.city}/${result.state}` : null, invalid: false, message: null });
+    setCepChecked({ cep, place: result ? `${result.city}/${result.state}` : null, state: result?.state ?? null, invalid: false, message: null });
   };
 
   const handleBuy = () => {
@@ -163,13 +163,12 @@ export default function ProductInfo({ product }: Props) {
               {cepChecked.place
                 ? <p>Entrega para {cepChecked.place}.</p>
                 : <p>Não foi possível confirmar o CEP agora. {cepState.status === 'error' ? cepState.message.replace(/ Você pode preencher.*$/, '') : ''}</p>}
-              {shipping.status === 'free' && <p>Frete grátis para esta quantidade.</p>}
-              {shipping.status === 'paid' && <p>Frete: {formatBRL(shipping.amountCents)}</p>}
-              {shipping.status === 'pending' && (
+              {shipping.status === 'free' && <p>Frete grátis no PAC para esta quantidade.</p>}
+              {shipping.status !== 'free' && (
                 <p>
-                  {SHIPPING_PENDING_NOTICE}{' '}
+                  O frete pelos Correios (PAC ou SEDEX) é calculado no checkout. {FREE_SHIPPING_RULE_TEXT}{' '}
                   <a href={whatsappUrl(`Olá! Gostaria de saber o frete de "${product.nome}" para o CEP ${cepChecked.cep}.`)} target="_blank" rel="noopener noreferrer">
-                    Consulte pelo WhatsApp
+                    Dúvidas? Fale pelo WhatsApp
                   </a>.
                 </p>
               )}

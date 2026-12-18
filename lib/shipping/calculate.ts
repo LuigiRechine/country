@@ -1,7 +1,8 @@
 // Cálculo de frete no SERVIDOR: aplica a regra comercial e, abaixo do limite de frete grátis,
 // consulta o provedor de frete ativo.
 import { STORE } from '@/config/store';
-import { normalizeCep, quoteShipping, type ShippingQuote, type ShippingRequest } from '@/lib/shipping';
+import { COMMERCE, SHIPPING_SERVICES } from '@/config/commerce';
+import { normalizeCep, qualifiesForFreeShipping, type ShippingQuote, type ShippingRequest } from '@/lib/shipping';
 import type { ShippingOption, ShippingProvider } from '@/lib/shipping/provider';
 import { getShippingProvider } from '@/lib/shipping/registry';
 
@@ -16,6 +17,10 @@ export interface ShippingCalculation {
   /** Quem definiu o valor: `free-shipping-rule` ou o nome do provedor. */
   decidedBy: string;
   service: string | null;
+  /** Modalidade aplicada (ex.: `pac`); nula com frete pendente. */
+  serviceId: string | null;
+  /** O cliente pediu uma modalidade que não está disponível para este envio. */
+  requestedServiceUnavailable: boolean;
   /** Só existe se o provedor informou. */
   estimatedDays: { min: number; max: number } | null;
   options: ShippingOption[];
@@ -40,11 +45,17 @@ export async function calculateShipping(
   provider: ShippingProvider = getShippingProvider(),
 ): Promise<ShippingCalculation> {
   const missingData = missingShippingData(request);
-  const base = { options: [] as ShippingOption[], service: null, estimatedDays: null, missingData };
+  const base = { options: [] as ShippingOption[], service: null, serviceId: null, estimatedDays: null, missingData, requestedServiceUnavailable: false };
 
-  // Regra comercial: frete grátis não depende do provedor.
-  if (quoteShipping({ subtotalCents: request.subtotalCents }, null).status === 'free') {
-    return { ...base, quote: { status: 'free', amountCents: 0 }, decidedBy: 'free-shipping-rule', pendingReason: null };
+  // Regra comercial: frete grátis (só PAC, só Sul/Sudeste/Centro-Oeste) não consulta o provedor.
+  if (qualifiesForFreeShipping(request.subtotalCents, request.destinationState)) {
+    const pac = SHIPPING_SERVICES.find((s) => s.id === COMMERCE.freeShippingServiceId)!;
+    const option: ShippingOption = { id: pac.id, carrier: 'Correios', service: pac.name, priceCents: 0, estimatedDays: null };
+    return {
+      ...base, options: [option], service: pac.name, serviceId: pac.id, quote: { status: 'free', amountCents: 0 },
+      decidedBy: 'free-shipping-rule', pendingReason: null,
+      requestedServiceUnavailable: Boolean(request.serviceId && request.serviceId !== pac.id),
+    };
   }
 
   const normalized: ShippingRequest = {
@@ -64,11 +75,13 @@ export async function calculateShipping(
     const priced = result.options
       .filter((o): o is ShippingOption & { priceCents: number } => o.priceCents !== null)
       .sort((a, b) => a.priceCents - b.priceCents);
-    const best = priced[0];
+    const requested = request.serviceId ? priced.find((o) => o.id === request.serviceId) : undefined;
+    const best = requested ?? priced[0];
     if (best) {
       return {
-        ...base, options: result.options, quote: { status: 'paid', amountCents: best.priceCents },
-        decidedBy: provider.info.name, service: best.service, estimatedDays: best.estimatedDays, pendingReason: null,
+        ...base, options: priced, quote: { status: 'paid', amountCents: best.priceCents },
+        decidedBy: provider.info.name, service: best.service, serviceId: best.id, estimatedDays: best.estimatedDays, pendingReason: null,
+        requestedServiceUnavailable: Boolean(request.serviceId && !requested),
       };
     }
   }

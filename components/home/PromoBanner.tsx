@@ -13,7 +13,7 @@ const promoItems = [
   {
     icon: <Truck size={36} />,
     title: "ENTREGA PARA TODO O BRASIL",
-    description: `Frete grátis a partir de R$ ${COMMERCE.freeShippingThresholdCents / 100}.`,
+    description: `Frete grátis no PAC a partir de R$ ${COMMERCE.freeShippingThresholdCents / 100} para Sul, Sudeste e Centro-Oeste.`,
   },
   {
     icon: <CreditCard size={36} />,

@@ -25,6 +25,9 @@ export function getPaymentGateway(): PaymentGateway {
   return cached;
 }
 
+/** O pagamento online está ligado neste servidor (há credencial). */
+export const onlinePaymentEnabled = () => getPaymentGateway().info.mode !== 'not_configured';
+
 /** Chave pública para o formulário de cartão (pode ir ao navegador). */
 export const paymentPublicKey = () => {
   if (override) return override.info.mode === 'not_configured' ? null : 'TEST-public-key-for-tests';

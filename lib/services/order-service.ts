@@ -63,6 +63,10 @@ export interface QuoteInput {
   installments?: number;
   /** CEP de destino, se já conhecido (vem do endereço escolhido). */
   destinationCep?: string;
+  /** UF de destino (do endereço escolhido): decide o frete grátis. */
+  destinationState?: string;
+  /** Modalidade de envio escolhida pelo cliente. */
+  shippingServiceId?: CreateOrderInput['shippingServiceId'];
 }
 
 /** Junta linhas repetidas do mesmo produto, cor e tamanho. */
@@ -88,7 +92,7 @@ export async function quoteOrder(input: QuoteInput): Promise<OrderQuote> {
   const wanted = mergeItems(input.items);
   const variants = await prisma.productVariant.findMany({
     where: { OR: wanted.map((w) => ({ productId: w.productId, color: w.color, size: w.size })) },
-    include: { product: { include: { brand: true } } },
+    include: { product: { include: { brand: true, category: true } } },
   });
 
   const resolved = wanted.map((w) => {
@@ -114,8 +118,11 @@ export async function quoteOrder(input: QuoteInput): Promise<OrderQuote> {
   const shipping = await calculateShipping({
     subtotalCents,
     destinationCep: input.destinationCep,
+    destinationState: input.destinationState,
+    serviceId: input.shippingServiceId,
     items: resolved.map(({ w, variant }) => ({
       productId: w.productId, variantId: variant!.id, quantity: w.quantity, unitPriceCents: variant!.product.priceCents,
+      category: variant!.product.category.name,
       weightGrams: variant!.product.weightGrams, lengthMm: variant!.product.lengthMm,
       widthMm: variant!.product.widthMm, heightMm: variant!.product.heightMm,
     })),
@@ -139,7 +146,7 @@ export async function quoteOrder(input: QuoteInput): Promise<OrderQuote> {
 export function requestHash(input: CreateOrderInput) {
   const items = mergeItems(input.items).sort((a, b) => `${a.productId}|${a.color}|${a.size}`.localeCompare(`${b.productId}|${b.color}|${b.size}`));
   const installments = input.paymentMethod === 'CREDIT_CARD' ? (input.installments ?? 1) : null;
-  return createHash('sha256').update(JSON.stringify({ items, addressId: input.addressId, method: input.paymentMethod, installments })).digest('hex');
+  return createHash('sha256').update(JSON.stringify({ items, addressId: input.addressId, method: input.paymentMethod, installments, shipping: input.shippingServiceId ?? null })).digest('hex');
 }
 
 /**
@@ -165,7 +172,13 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
   const address = await prisma.address.findFirst({ where: { id: input.addressId, userId } });
   if (!address) throw new AppError('ADDRESS_NOT_FOUND', 'Endereço de entrega não encontrado.', 404);
 
-  const quote = await quoteOrder({ items: input.items, paymentMethod: input.paymentMethod, installments: input.installments, destinationCep: address.cep });
+  const quote = await quoteOrder({
+    items: input.items, paymentMethod: input.paymentMethod, installments: input.installments,
+    destinationCep: address.cep, destinationState: address.state, shippingServiceId: input.shippingServiceId,
+  });
+  if (quote.shipping.requestedServiceUnavailable) {
+    throw new AppError('SHIPPING_OPTION_UNAVAILABLE', 'A modalidade de envio escolhida não está disponível para este endereço. Confira o frete e tente novamente.', 409);
+  }
   const shippingStatus = { free: 'FREE', paid: 'PAID', pending: 'PENDING_QUOTE' }[quote.shipping.quote.status] as 'FREE' | 'PAID' | 'PENDING_QUOTE';
 
   for (let attempt = 0; attempt < 5; attempt++) {

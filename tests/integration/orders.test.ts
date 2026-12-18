@@ -24,7 +24,7 @@ describe.skipIf(!hasTestDb)('pedidos e pagamentos', () => {
     const { order, duplicate } = await placeOrder(userId, addressId, { productId: 1, quantity: 1, method: 'PIX' });
     expect(duplicate).toBe(false);
     expect(order.code).toMatch(/^EC-[A-HJKMNP-TV-Z2-9]{8}$/);
-    // Bota R$ 549,90 → desconto PIX de 5% = R$ 27,50 (arredondado); frete grátis (acima de R$ 399).
+    // Bota R$ 549,90 → desconto PIX de 5% = R$ 27,50 (arredondado); frete grátis (a partir de R$ 300, endereço em SP).
     expect(order).toMatchObject({
       subtotalCents: 54990, discountCents: 2750, shippingStatus: 'FREE', shippingCents: 0, totalCents: 52240,
       paymentMethod: 'PIX', installments: null,
@@ -46,10 +46,10 @@ describe.skipIf(!hasTestDb)('pedidos e pagamentos', () => {
     expect(ORDER_STATUS_LABEL[order.status]).toBe('Aguardando pagamento');
   });
 
-  it('abaixo de R$ 399 o frete fica pendente (valor ainda não definido) e não entra no total', async () => {
+  it('abaixo de R$ 300 o frete fica pendente (valor ainda não definido) e não entra no total', async () => {
     const { order } = await placeOrder(userId, addressId, { productId: 4, method: 'CREDIT_CARD' }); // produto de menor valor
     const price = variantOf(4).priceCents;
-    expect(price).toBeLessThan(39900);
+    expect(price).toBeLessThan(30000);
     expect(order).toMatchObject({ shippingStatus: 'PENDING_QUOTE', shippingCents: null, discountCents: 0, totalCents: price, paymentMethod: 'CREDIT_CARD' });
   });
 

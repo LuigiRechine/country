@@ -21,8 +21,8 @@ const lineOf = (productId: number, quantity = 1) => { const v = variantOf(produc
 const input = (addressId: string, items = [lineOf(1)], over: Record<string, unknown> = {}) =>
   createOrderSchema.parse({ items, addressId, paymentMethod: 'PIX', idempotencyKey: `chave-${Math.random().toString(36).slice(2)}-${Date.now()}`, ...over });
 
-// produto barato (abaixo de R$ 399) e produto caro (acima)
-const CHEAP = products.filter((p) => p.preco < 399).sort((a, b) => a.preco - b.preco)[0].id;
+// produto barato (abaixo de R$ 300) e produto caro (acima)
+const CHEAP = products.filter((p) => p.preco < 300).sort((a, b) => a.preco - b.preco)[0].id;
 const PRICEY = 1;
 
 describe.skipIf(!hasTestDb)('checkout: valores, frete, endereços e CEP', () => {
@@ -41,27 +41,52 @@ describe.skipIf(!hasTestDb)('checkout: valores, frete, endereços e CEP', () => 
   afterAll(() => prisma.$disconnect());
 
   describe('valores calculados pelo servidor', () => {
-    it('a partir de R$ 399 o frete é grátis e o desconto PIX só incide nos produtos', async () => {
-      const q = await quoteOrder({ items: [lineOf(PRICEY)], paymentMethod: 'PIX' });
+    it('a partir de R$ 300 (Sul/Sudeste/Centro-Oeste) o frete é grátis no PAC e o desconto PIX só incide nos produtos', async () => {
+      const q = await quoteOrder({ items: [lineOf(PRICEY)], paymentMethod: 'PIX', destinationState: 'SP' });
       expect(q.subtotalCents).toBe(price(PRICEY));
       expect(q).toMatchObject({ discountCents: Math.round(price(PRICEY) * 0.05), totalIsFinal: true, remainingForFreeShippingCents: 0 });
-      expect(q.shipping).toMatchObject({ quote: { status: 'free', amountCents: 0 }, decidedBy: 'free-shipping-rule' });
+      expect(q.shipping).toMatchObject({ quote: { status: 'free', amountCents: 0 }, decidedBy: 'free-shipping-rule', serviceId: 'pac' });
       expect(q.totalCents).toBe(price(PRICEY) - q.discountCents);
     });
 
-    it('abaixo de R$ 399, sem tarifa: frete a calcular, total parcial e NÃO definitivo', async () => {
+    it('Norte/Nordeste não tem frete grátis, mesmo acima de R$ 300; sem UF também não', async () => {
+      expect((await quoteOrder({ items: [lineOf(PRICEY)], paymentMethod: 'PIX', destinationState: 'BA' })).shipping.quote.status).toBe('pending');
+      expect((await quoteOrder({ items: [lineOf(PRICEY)], paymentMethod: 'PIX' })).shipping.quote.status).toBe('pending');
+    });
+
+    it('o cliente escolhe PAC ou SEDEX e o pedido grava a modalidade, o valor e o prazo', async () => {
+      setShippingProviderForTests({
+        info: { name: 'correios', mode: 'live' },
+        quote: async () => ({ ok: true, options: [
+          { id: 'pac', carrier: 'Correios', service: 'PAC', priceCents: 3115, estimatedDays: { min: 7, max: 7 } },
+          { id: 'sedex', carrier: 'Correios', service: 'SEDEX', priceCents: 6240, estimatedDays: { min: 2, max: 2 } },
+        ] }),
+      });
+      const q = await quoteOrder({ items: [lineOf(CHEAP)], paymentMethod: 'PIX', destinationState: 'SP', shippingServiceId: 'sedex' });
+      expect(q.shipping).toMatchObject({ serviceId: 'sedex', quote: { status: 'paid', amountCents: 6240 } });
+      expect(q.shipping.options.map((o) => o.id)).toEqual(['pac', 'sedex']);
+      const { order } = await createOrder(userId, input(addressId, [lineOf(CHEAP)], { shippingServiceId: 'sedex' }));
+      expect(order).toMatchObject({ shippingStatus: 'PAID', shippingCents: 6240, shippingService: 'SEDEX', shippingProvider: 'correios', shippingDaysMin: 2, shippingDaysMax: 2 });
+      expect(order.totalCents).toBe(price(CHEAP) - Math.round(price(CHEAP) * 0.05) + 6240);
+    });
+
+    it('com frete grátis, pedir SEDEX é recusado no servidor (só PAC é grátis)', async () => {
+      await expect(createOrder(userId, input(addressId, [lineOf(PRICEY)], { shippingServiceId: 'sedex' }))).rejects.toMatchObject({ code: 'SHIPPING_OPTION_UNAVAILABLE' });
+      const { order } = await createOrder(userId, input(addressId, [lineOf(PRICEY)], { shippingServiceId: 'pac' }));
+      expect(order).toMatchObject({ shippingStatus: 'FREE', shippingService: 'PAC' });
+    });
+
+    it('abaixo de R$ 300, sem tarifa: frete a calcular, total parcial e NÃO definitivo', async () => {
       const q = await quoteOrder({ items: [lineOf(CHEAP)], paymentMethod: 'CREDIT_CARD', installments: 3 });
       expect(q.shipping.quote).toEqual({ status: 'pending', amountCents: null });
       expect(q).toMatchObject({ totalIsFinal: false, discountCents: 0, totalCents: price(CHEAP), installments: 3 });
-      expect(q.remainingForFreeShippingCents).toBe(39900 - price(CHEAP));
+      expect(q.remainingForFreeShippingCents).toBe(30000 - price(CHEAP));
     });
 
     it('o limite considera o subtotal antes do desconto PIX', async () => {
-      // dois itens baratos somando entre 399 e ~420: com PIX os produtos ficam < 399, mas o frete continua grátis
-      const cheapPrice = price(CHEAP);
-      const qty = Math.ceil(39900 / cheapPrice);
-      const q = await quoteOrder({ items: [lineOf(CHEAP, qty)], paymentMethod: 'PIX' });
-      expect(q.subtotalCents).toBeGreaterThanOrEqual(39900);
+      // 310,00 em produtos → com PIX ficam 294,50 (< 300), mas o frete continua grátis
+      const q = await quoteOrder({ items: [lineOf(CHEAP, Math.ceil(30000 / price(CHEAP)))], paymentMethod: 'PIX', destinationState: 'SP' });
+      expect(q.subtotalCents).toBeGreaterThanOrEqual(30000);
       expect(q.shipping.quote.status).toBe('free');
     });
 

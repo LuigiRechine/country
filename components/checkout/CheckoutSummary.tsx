@@ -1,4 +1,4 @@
-import { COMMERCE, type PaymentMethod } from '@/config/commerce';
+import { COMMERCE, FREE_SHIPPING_REGIONS_LABEL, type PaymentMethod, type ShippingServiceId } from '@/config/commerce';
 import { formatBRL, toCents } from '@/lib/money';
 import { installmentsLabel, orderTotals, productionTimeLabel } from '@/lib/pricing';
 import { SHIPPING_PENDING_NOTICE, remainingForFreeShipping, shippingLabel, type ShippingQuote } from '@/lib/shipping';
@@ -16,11 +16,14 @@ interface CheckoutSummaryProps {
   pending: boolean;
   disabled: boolean;
   error: string | null;
+  onlinePayment: boolean;
+  /** Troca a modalidade de envio (PAC ou SEDEX); o servidor recalcula. */
+  onShippingServiceChange: (id: ShippingServiceId) => void;
 }
 
 interface Line { key: string; name: string; color: string; size: string; quantity: number; totalCents: number }
 
-export default function CheckoutSummary({ cart, paymentMethod, quote, quoting, formId, pending, disabled, error }: CheckoutSummaryProps) {
+export default function CheckoutSummary({ cart, paymentMethod, quote, quoting, formId, pending, disabled, error, onlinePayment, onShippingServiceChange }: CheckoutSummaryProps) {
   const localSubtotal = cart.reduce((t, i) => t + toCents(i.preco) * i.quantidade, 0);
 
   // Valores finais vêm do servidor; a estimativa local só preenche o intervalo de carregamento.
@@ -36,6 +39,8 @@ export default function CheckoutSummary({ cart, paymentMethod, quote, quoting, f
   const pendingShipping = shipping.status === 'pending';
   const missing = remainingForFreeShipping(subtotalCents);
   const production = productionTimeLabel();
+  const shippingOptions = quote?.shipping.options ?? [];
+  const chosenDays = quote?.shipping.estimatedDays ?? null;
 
   return (
     <div className="checkout-summary" aria-busy={quoting}>
@@ -73,14 +78,36 @@ export default function CheckoutSummary({ cart, paymentMethod, quote, quoting, f
         </div>
       </div>
 
-      {shipping.status === 'free' && <p className="checkout-notice checkout-notice--ok">Frete grátis nesta compra.</p>}
+      {shipping.status === 'paid' && shippingOptions.length > 1 && (
+        <fieldset className="shipping-options" disabled={quoting || pending}>
+          <legend>Modalidade de envio</legend>
+          {shippingOptions.map((option) => (
+            <label key={option.id} className="shipping-option">
+              <input
+                type="radio"
+                name="shipping-service"
+                value={option.id}
+                checked={quote?.shipping.serviceId === option.id}
+                onChange={() => onShippingServiceChange(option.id as ShippingServiceId)}
+              />
+              <span className="shipping-option-name">{option.service}</span>
+              <span className="shipping-option-price">{option.priceCents === null ? '—' : formatBRL(option.priceCents)}</span>
+              {option.estimatedDays && <small>até {option.estimatedDays.max} {option.estimatedDays.max === 1 ? 'dia' : 'dias'} após a postagem</small>}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {shipping.status === 'paid' && shippingOptions.length <= 1 && quote?.shipping.service && (
+        <p className="secure-info">Envio: {quote.shipping.service}{chosenDays ? `, até ${chosenDays.max} ${chosenDays.max === 1 ? 'dia' : 'dias'} após a postagem` : ''}.</p>
+      )}
+      {shipping.status === 'free' && <p className="checkout-notice checkout-notice--ok">Frete grátis nesta compra (envio por PAC).</p>}
       {pendingShipping && (
         <p className="checkout-notice" role="note">
           {SHIPPING_PENDING_NOTICE} O total acima ainda não é definitivo.
-          {missing > 0 && <> Faltam {formatBRL(missing)} em produtos para o frete grátis.</>}
+          {missing > 0 && <> Faltam {formatBRL(missing)} em produtos para o frete grátis ({FREE_SHIPPING_REGIONS_LABEL}).</>}
         </p>
       )}
-      {paymentMethod === 'card' && <p className="secure-info">Cartão de crédito {installmentsLabel()}. As condições de cada parcela aparecem na hora do pagamento.</p>}
+      {paymentMethod === 'card' && <p className="secure-info">Cartão de crédito {installmentsLabel()}. {onlinePayment ? 'As condições de cada parcela aparecem na hora do pagamento.' : 'As condições do parcelamento são confirmadas pela loja.'}</p>}
       {production && <p className="secure-info">{production}</p>}
 
       {error && <p className="checkout-error" role="alert">{error}</p>}

@@ -250,7 +250,7 @@ describe.skipIf(!hasTestDb)('pagamento online (gateway falso)', () => {
     });
 
     it('frete a calcular e gateway sem credencial: sem pagamento online', async () => {
-      const pending = await placeOrder(userId, addressId, { productId: 2, method: 'PIX' }); // R$ 319,90 < R$ 399
+      const pending = await placeOrder(userId, addressId, { productId: 4, method: 'PIX' }); // R$ 179,90 < R$ 300
       expect(pending.order.shippingStatus).toBe('PENDING_QUOTE');
       await expect(startPixPayment(userId, pending.order.code)).rejects.toMatchObject({ code: 'PAYMENT_SHIPPING_PENDING' });
 

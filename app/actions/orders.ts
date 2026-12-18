@@ -43,9 +43,12 @@ export async function quoteOrderAction(input: unknown): Promise<QuoteOrderResult
   if (!parsed.success) return { ok: false, code: 'INVALID_REQUEST', error: parsed.error.issues[0]?.message ?? 'Dados inválidos.' };
   try {
     const address = parsed.data.addressId
-      ? await prisma.address.findFirst({ where: { id: parsed.data.addressId, userId: user.id }, select: { cep: true } })
+      ? await prisma.address.findFirst({ where: { id: parsed.data.addressId, userId: user.id }, select: { cep: true, state: true } })
       : null;
-    const quote = await quoteOrder({ items: parsed.data.items, paymentMethod: parsed.data.paymentMethod, installments: parsed.data.installments, destinationCep: address?.cep });
+    const quote = await quoteOrder({
+      items: parsed.data.items, paymentMethod: parsed.data.paymentMethod, installments: parsed.data.installments,
+      destinationCep: address?.cep, destinationState: address?.state, shippingServiceId: parsed.data.shippingServiceId,
+    });
     return { ok: true, quote };
   } catch (error) {
     if (isAppError(error)) return { ok: false, code: error.code, error: error.message, details: error.details };

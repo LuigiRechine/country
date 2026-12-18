@@ -18,6 +18,8 @@ interface CheckoutFormProps {
   onPaymentChange: (method: PaymentMethod) => void;
   onInstallmentsChange: (n: number) => void;
   onSubmit: () => void;
+  /** O servidor tem o pagamento online configurado. */
+  onlinePayment: boolean;
 }
 
 const PAYMENT_LABEL: Record<PaymentMethod, { title: string; hint: string }> = {
@@ -29,7 +31,7 @@ type Mode = 'select' | 'new' | 'edit';
 
 export default function CheckoutForm({
   id, userName, addresses, addressId, paymentMethod, installments,
-  onAddressChange, onPaymentChange, onInstallmentsChange, onSubmit,
+  onAddressChange, onPaymentChange, onInstallmentsChange, onSubmit, onlinePayment,
 }: CheckoutFormProps) {
   const [mode, setMode] = useState<Mode>('select');
   const selected = addresses.find((a) => a.id === addressId);
@@ -112,7 +114,9 @@ export default function CheckoutForm({
       )}
 
       <p className="pix-info">
-        Depois de registrar o pedido, você faz o pagamento na página do pedido. Se o frete ainda precisar ser calculado, a loja combina o pagamento com você pelo WhatsApp.
+        {onlinePayment
+          ? 'Depois de registrar o pedido, você faz o pagamento na página do pedido. Se o frete ainda precisar ser calculado, a loja combina o pagamento com você pelo WhatsApp.'
+          : 'Depois de registrar o pedido, combine o pagamento com a loja pelo WhatsApp.'}
       </p>
 
       <form id={id} onSubmit={(e) => { e.preventDefault(); onSubmit(); }} />

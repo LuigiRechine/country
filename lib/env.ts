@@ -12,6 +12,23 @@ const schema = z.object({
   /** Tempo máximo (ms) da consulta de CEP. */
   CEP_TIMEOUT_MS: z.preprocess(blank, z.coerce.number().int().min(500).max(15000).default(4000)),
 
+  // ─── Frete (Correios, API oficial com contrato) ─────────────────────────────
+  /** Usuário (login) do Meu Correios da empresa. */
+  CORREIOS_USUARIO: z.preprocess(blank, z.string().min(3).optional()),
+  /** Código de acesso às APIs, gerado no CWS ("Gestão de acesso a APIs"). SECRETO. */
+  CORREIOS_CODIGO_ACESSO: z.preprocess(blank, z.string().min(8).optional()),
+  /** Número do cartão de postagem do contrato. */
+  CORREIOS_CARTAO_POSTAGEM: z.preprocess(blank, z.string().regex(/^\d{6,20}$/).optional()),
+  /** Número do contrato e da DR (diretoria regional), se o contrato exigir na cotação. */
+  CORREIOS_CONTRATO: z.preprocess(blank, z.string().regex(/^\d{4,20}$/).optional()),
+  CORREIOS_DR: z.preprocess(blank, z.coerce.number().int().min(1).max(99).optional()),
+  /** Códigos dos serviços no contrato (padrões do manual: 03298 PAC, 03220 SEDEX). */
+  CORREIOS_SERVICO_PAC: z.preprocess(blank, z.string().regex(/^\d{5}$/).default('03298')),
+  CORREIOS_SERVICO_SEDEX: z.preprocess(blank, z.string().regex(/^\d{5}$/).default('03220')),
+  /** Produção: https://api.correios.com.br — homologação: https://apihom.correios.com.br */
+  CORREIOS_API_BASE_URL: z.preprocess(blank, z.string().url().default('https://api.correios.com.br')),
+  CORREIOS_TIMEOUT_MS: z.preprocess(blank, z.coerce.number().int().min(1000).max(20000).default(8000)),
+
   // ─── Pagamentos (Mercado Pago, API de Orders; ver ADR-008) ────────────────
   /** Credencial SECRETA do servidor. Nunca enviar ao navegador nem registrar em logs. */
   MERCADOPAGO_ACCESS_TOKEN: z.preprocess(blank, z.string().min(20).optional()),

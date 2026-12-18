@@ -17,9 +17,10 @@ const NO_FILTERS: ProductFilters = {
 const boot = products[0];
 
 describe('frete', () => {
-  it('é grátis a partir de R$ 399,00', () => {
-    expect(quoteShipping({ subtotalCents: 39900 }).status).toBe('free');
-    expect(quoteShipping({ subtotalCents: 39899 }).status).not.toBe('free');
+  it('é grátis a partir de R$ 300,00 para Sul, Sudeste e Centro-Oeste', () => {
+    expect(quoteShipping({ subtotalCents: 30000, destinationState: 'SP' }).status).toBe('free');
+    expect(quoteShipping({ subtotalCents: 29999, destinationState: 'SP' }).status).not.toBe('free');
+    expect(quoteShipping({ subtotalCents: 30000, destinationState: 'BA' }).status).not.toBe('free');
   });
   it('fica pendente enquanto o valor não for configurado', () => {
     expect(COMMERCE.paidShippingFeeCents).toBeNull();

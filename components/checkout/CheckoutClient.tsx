@@ -12,17 +12,18 @@ import type { AddressDto } from '@/components/account/AddressForm';
 import { createOrderAction, quoteOrderAction } from '@/app/actions/orders';
 import type { OrderQuote } from '@/lib/services/order-service';
 import { useCart } from '@/context/CartContext';
-import type { PaymentMethod } from '@/config/commerce';
+import type { PaymentMethod, ShippingServiceId } from '@/config/commerce';
 import '@/styles/checkout.css';
 
 const FORM_ID = 'checkout-form';
 
-export default function CheckoutClient({ userName, addresses }: { userName: string; addresses: AddressDto[] }) {
+export default function CheckoutClient({ userName, addresses, onlinePayment }: { userName: string; addresses: AddressDto[]; onlinePayment: boolean }) {
   const { items: cart, hydrated, clearCart } = useCart();
   const router = useRouter();
   const [addressId, setAddressId] = useState(addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id ?? '');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
   const [installments, setInstallments] = useState(1);
+  const [shippingServiceId, setShippingServiceId] = useState<ShippingServiceId | undefined>(undefined);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,8 +36,8 @@ export default function CheckoutClient({ userName, addresses }: { userName: stri
     [cart],
   );
   const orderInput = useMemo(
-    () => ({ items, addressId: validAddressId, paymentMethod: paymentMethod === 'pix' ? ('PIX' as const) : ('CREDIT_CARD' as const), installments: paymentMethod === 'card' ? installments : undefined }),
-    [items, validAddressId, paymentMethod, installments],
+    () => ({ items, addressId: validAddressId, paymentMethod: paymentMethod === 'pix' ? ('PIX' as const) : ('CREDIT_CARD' as const), installments: paymentMethod === 'card' ? installments : undefined, shippingServiceId }),
+    [items, validAddressId, paymentMethod, installments, shippingServiceId],
   );
   const fingerprint = JSON.stringify(orderInput);
 
@@ -53,7 +54,13 @@ export default function CheckoutClient({ userName, addresses }: { userName: stri
       const result = await quoteOrderAction({ ...orderInput, addressId: orderInput.addressId || undefined });
       if (seq !== quoteSeq.current) return; // resposta antiga
       setQuoting(false);
-      if (result.ok) { setQuote(result.quote); setQuoteError(null); return; }
+      if (result.ok) {
+        setQuote(result.quote);
+        setQuoteError(null);
+        // A modalidade escolhida deixou de valer (ex.: novo endereço com frete grátis, só PAC).
+        if (result.quote.shipping.requestedServiceUnavailable) setShippingServiceId(undefined);
+        return;
+      }
       if (result.code === 'UNAUTHENTICATED') { router.push('/login?next=/checkout'); return; }
       setQuote(null);
       setQuoteError(result.error);
@@ -129,6 +136,7 @@ export default function CheckoutClient({ userName, addresses }: { userName: stri
                 onPaymentChange={setPaymentMethod}
                 onInstallmentsChange={setInstallments}
                 onSubmit={handleSubmit}
+                onlinePayment={onlinePayment}
               />
             </div>
             <div className="checkout-right">
@@ -138,6 +146,8 @@ export default function CheckoutClient({ userName, addresses }: { userName: stri
                 quote={quote}
                 quoting={quoting}
                 formId={FORM_ID}
+                onlinePayment={onlinePayment}
+                onShippingServiceChange={setShippingServiceId}
                 pending={pending}
                 disabled={!validAddressId || Boolean(quoteError)}
                 error={error ?? quoteError}

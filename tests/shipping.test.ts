@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { COMMERCE } from '@/config/commerce';
 import { STORE } from '@/config/store';
-import { quoteShipping, remainingForFreeShipping, shippingLabel, type ShippingRequest } from '@/lib/shipping';
+import { isFreeShippingState, qualifiesForFreeShipping, quoteShipping, remainingForFreeShipping, shippingLabel, type ShippingRequest } from '@/lib/shipping';
 import { calculateShipping, missingShippingData } from '@/lib/shipping/calculate';
 import type { ShippingProvider } from '@/lib/shipping/provider';
 import { FlatRateShippingProvider } from '@/lib/shipping/providers/flat-rate';
@@ -11,13 +11,28 @@ import { orderTotals, pixDiscountCents } from '@/lib/pricing';
 const request = (subtotalCents: number, extra: Partial<ShippingRequest> = {}): ShippingRequest => ({ subtotalCents, destinationCep: '18200170', ...extra });
 const item = { productId: 1, variantId: 1, quantity: 1, unitPriceCents: 10000, weightGrams: null, lengthMm: null, widthMm: null, heightMm: null };
 
-describe('regra comercial de frete (R$ 399,00)', () => {
-  it('é grátis exatamente a partir de R$ 399,00 e não antes', () => {
-    expect(COMMERCE.freeShippingThresholdCents).toBe(39900);
-    expect(quoteShipping({ subtotalCents: 39900 })).toEqual({ status: 'free', amountCents: 0 });
-    expect(quoteShipping({ subtotalCents: 100000 }).status).toBe('free');
-    expect(quoteShipping({ subtotalCents: 39899 }).status).toBe('pending');
-    expect(quoteShipping({ subtotalCents: 0 }).status).toBe('pending');
+describe('regra comercial de frete (R$ 300,00, Sul/Sudeste/Centro-Oeste)', () => {
+  it('é grátis exatamente a partir de R$ 300,00 e não antes', () => {
+    expect(COMMERCE.freeShippingThresholdCents).toBe(30000);
+    expect(quoteShipping({ subtotalCents: 30000, destinationState: 'SP' })).toEqual({ status: 'free', amountCents: 0 });
+    expect(quoteShipping({ subtotalCents: 100000, destinationState: 'RS' }).status).toBe('free');
+    expect(quoteShipping({ subtotalCents: 29999, destinationState: 'SP' }).status).toBe('pending');
+    expect(quoteShipping({ subtotalCents: 0, destinationState: 'SP' }).status).toBe('pending');
+  });
+
+  it('só as 11 UFs do Sul, Sudeste e Centro-Oeste têm frete grátis', () => {
+    const free = ['PR', 'SC', 'RS', 'SP', 'RJ', 'MG', 'ES', 'MT', 'MS', 'GO', 'DF'];
+    const paid = ['AC', 'AP', 'AM', 'PA', 'RO', 'RR', 'TO', 'AL', 'BA', 'CE', 'MA', 'PB', 'PE', 'PI', 'RN', 'SE'];
+    expect([...COMMERCE.freeShippingStates].sort()).toEqual([...free].sort());
+    for (const uf of free) expect(isFreeShippingState(uf), uf).toBe(true);
+    for (const uf of paid) expect(isFreeShippingState(uf), uf).toBe(false);
+    expect(isFreeShippingState(' sp ')).toBe(true);
+    expect(qualifiesForFreeShipping(50000, 'BA')).toBe(false);
+  });
+
+  it('sem UF de destino não presume frete grátis', () => {
+    expect(quoteShipping({ subtotalCents: 100000 }).status).toBe('pending');
+    expect(qualifiesForFreeShipping(100000, undefined)).toBe(false);
   });
 
   it('sem tarifa configurada, o frete pago continua nulo (nada é inventado)', () => {
@@ -28,8 +43,8 @@ describe('regra comercial de frete (R$ 399,00)', () => {
   });
 
   it('quanto falta para o frete grátis', () => {
-    expect(remainingForFreeShipping(10000)).toBe(29900);
-    expect(remainingForFreeShipping(39900)).toBe(0);
+    expect(remainingForFreeShipping(10000)).toBe(20000);
+    expect(remainingForFreeShipping(30000)).toBe(0);
     expect(remainingForFreeShipping(50000)).toBe(0);
   });
 });
@@ -43,11 +58,11 @@ describe('desconto PIX e total', () => {
   });
 
   it('o limite de frete grátis usa o subtotal ANTES do desconto PIX', () => {
-    // 400,00 → PIX deixa os produtos em 380,00, abaixo de 399, mas o frete continua grátis.
-    const totals = orderTotals(40000, 'pix');
+    // 310,00 → PIX deixa os produtos em 294,50, abaixo de 300, mas o frete continua grátis.
+    const totals = orderTotals(31000, 'pix', quoteShipping({ subtotalCents: 31000, destinationState: 'MG' }));
     expect(totals.shipping.status).toBe('free');
-    expect(totals.totalCents).toBe(40000 - pixDiscountCents(40000));
-    expect(totals.totalCents).toBeLessThan(39900);
+    expect(totals.totalCents).toBe(31000 - pixDiscountCents(31000));
+    expect(totals.totalCents).toBeLessThan(30000);
   });
 
   it('com frete pendente o total NÃO inclui frete; cartão não tem desconto', () => {
@@ -76,11 +91,38 @@ describe('provedores de frete', () => {
     });
   });
 
-  it('a partir de R$ 399 é grátis sem nem consultar o provedor', async () => {
+  it('a partir de R$ 300 no Sul/Sudeste/Centro-Oeste é grátis no PAC, sem consultar o provedor', async () => {
     const spy: ShippingProvider = { info: { name: 'spy', mode: 'live' }, quote: vi.fn() };
-    const calc = await calculateShipping(request(39900), spy);
-    expect(calc).toMatchObject({ quote: { status: 'free', amountCents: 0 }, decidedBy: 'free-shipping-rule', pendingReason: null });
+    const calc = await calculateShipping(request(30000, { destinationState: 'SP' }), spy);
+    expect(calc).toMatchObject({ quote: { status: 'free', amountCents: 0 }, decidedBy: 'free-shipping-rule', pendingReason: null, serviceId: 'pac', service: 'PAC' });
+    expect(calc.options.map((o) => o.id)).toEqual(['pac']);
     expect(spy.quote).not.toHaveBeenCalled();
+  });
+
+  it('frete grátis é só PAC: pedir SEDEX é recusado como indisponível', async () => {
+    const calc = await calculateShipping(request(30000, { destinationState: 'SP', serviceId: 'sedex' }), new NotConfiguredShippingProvider());
+    expect(calc).toMatchObject({ quote: { status: 'free' }, serviceId: 'pac', requestedServiceUnavailable: true });
+  });
+
+  it('Norte/Nordeste a partir de R$ 300 consulta o provedor e cobra o frete', async () => {
+    const quote = vi.fn(async () => ({ ok: true as const, options: [{ id: 'pac', carrier: 'Correios', service: 'PAC', priceCents: 4590, estimatedDays: { min: 9, max: 9 } }] }));
+    const calc = await calculateShipping(request(50000, { destinationState: 'BA', destinationCep: '40010000' }), { info: { name: 'correios', mode: 'live' }, quote });
+    expect(calc).toMatchObject({ quote: { status: 'paid', amountCents: 4590 }, serviceId: 'pac' });
+    expect(quote).toHaveBeenCalled();
+  });
+
+  it('o cliente escolhe a modalidade; sem escolha, usa a mais barata; escolha inexistente é sinalizada', async () => {
+    const live: ShippingProvider = {
+      info: { name: 'correios', mode: 'live' },
+      quote: async () => ({ ok: true, options: [
+        { id: 'sedex', carrier: 'Correios', service: 'SEDEX', priceCents: 6200, estimatedDays: { min: 2, max: 2 } },
+        { id: 'pac', carrier: 'Correios', service: 'PAC', priceCents: 3100, estimatedDays: { min: 7, max: 7 } },
+      ] }),
+    };
+    expect(await calculateShipping(request(10000), live)).toMatchObject({ serviceId: 'pac', quote: { amountCents: 3100 }, requestedServiceUnavailable: false });
+    expect(await calculateShipping(request(10000, { serviceId: 'sedex' }), live)).toMatchObject({ serviceId: 'sedex', service: 'SEDEX', quote: { amountCents: 6200 }, estimatedDays: { min: 2, max: 2 } });
+    const only: ShippingProvider = { info: { name: 'c', mode: 'live' }, quote: async () => ({ ok: true, options: [{ id: 'pac', carrier: 'Correios', service: 'PAC', priceCents: 3100, estimatedDays: null }] }) };
+    expect(await calculateShipping(request(10000, { serviceId: 'sedex' }), only)).toMatchObject({ serviceId: 'pac', requestedServiceUnavailable: true });
   });
 
   it('com tarifa fixa real, usa o valor configurado', async () => {
@@ -128,11 +170,11 @@ describe('provedores de frete', () => {
   });
 
   it('a regra síncrona (navegador) e a do servidor com tarifa fixa dão o mesmo resultado', async () => {
-    for (const subtotal of [0, 9999, 39899, 39900, 120000]) {
+    for (const subtotal of [0, 9999, 29999, 30000, 120000]) {
       for (const fee of [null, 1990]) {
-        const sync = quoteShipping({ subtotalCents: subtotal }, fee);
+        const sync = quoteShipping({ subtotalCents: subtotal, destinationState: 'SP' }, fee);
         const provider = fee === null ? new NotConfiguredShippingProvider() : new FlatRateShippingProvider(fee);
-        expect((await calculateShipping(request(subtotal), provider)).quote, `${subtotal}/${fee}`).toEqual(sync);
+        expect((await calculateShipping(request(subtotal, { destinationState: 'SP' }), provider)).quote, `${subtotal}/${fee}`).toEqual(sync);
       }
     }
   });

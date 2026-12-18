@@ -3,17 +3,18 @@
 import Link from 'next/link';
 import { ShieldCheck, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import { COMMERCE } from '@/config/commerce';
+import { COMMERCE, FREE_SHIPPING_REGIONS_LABEL } from '@/config/commerce';
 import { formatBRL } from '@/lib/money';
 import { installmentsLabel, orderTotals } from '@/lib/pricing';
-import { SHIPPING_PENDING_NOTICE, remainingForFreeShipping, shippingLabel } from '@/lib/shipping';
+import { reachesFreeShippingThreshold, remainingForFreeShipping } from '@/lib/shipping';
 import '@/styles/cartSummary.css';
 
 export default function CartSummary() {
   const { subtotalCents, totalItens } = useCart();
 
-  const { shipping, totalCents } = orderTotals(subtotalCents);
-  const freteGratis = shipping.status === 'free';
+  // Sem endereço ainda não se sabe a região: o frete é calculado no checkout, pelo CEP.
+  const { totalCents } = orderTotals(subtotalCents);
+  const freteGratis = reachesFreeShippingThreshold(subtotalCents);
   const faltaParaFreteGratis = remainingForFreeShipping(subtotalCents);
   const progressoPct = Math.min((subtotalCents / COMMERCE.freeShippingThresholdCents) * 100, 100);
 
@@ -32,11 +33,11 @@ export default function CartSummary() {
         </div>
         {freteGratis ? (
           <p className="cart-summary-frete-msg cart-summary-frete-msg--ok">
-            🎉 Você ganhou frete grátis!
+            🎉 Frete grátis no PAC para {FREE_SHIPPING_REGIONS_LABEL}!
           </p>
         ) : (
           <p className="cart-summary-frete-msg">
-            Faltam <strong>{formatBRL(faltaParaFreteGratis)}</strong> para frete grátis
+            Faltam <strong>{formatBRL(faltaParaFreteGratis)}</strong> para frete grátis ({FREE_SHIPPING_REGIONS_LABEL})
           </p>
         )}
       </div>
@@ -49,16 +50,14 @@ export default function CartSummary() {
         </div>
         <div className="cart-summary-row">
           <span>Frete</span>
-          <span className={freteGratis ? 'cart-summary-gratis' : ''}>
-            {shippingLabel(shipping)}
-          </span>
+          <span>Calculado no checkout</span>
         </div>
         <div className="cart-summary-divider" />
         <div className="cart-summary-row cart-summary-row--total">
-          <span>{shipping.status === 'pending' ? 'Total sem frete' : 'Total'}</span>
+          <span>Total sem frete</span>
           <span>{formatBRL(totalCents)}</span>
         </div>
-        {shipping.status === 'pending' && <p className="cart-summary-parcelas cart-summary-pending" role="note">{SHIPPING_PENDING_NOTICE}</p>}
+        <p className="cart-summary-parcelas cart-summary-pending" role="note">O frete é calculado no checkout, pelo CEP do endereço de entrega.</p>
         <p className="cart-summary-parcelas">
           {COMMERCE.pixDiscountPercent}% de desconto nos produtos no PIX, ou {installmentsLabel()}
         </p>
