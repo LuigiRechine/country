@@ -29,7 +29,14 @@ export interface CorreiosConfig {
   fetchImpl?: typeof fetch;
 }
 
-const tokenSchema = z.object({ token: z.string().min(10), expiraEm: z.string().optional() }).passthrough();
+// Formato confirmado na primeira consulta real (18/12/2026): expiraEm vem sem fuso ("AAAA-MM-DDTHH:MM:SS")
+// e o fuso chega à parte, em zoneOffset ("-03:00"); cartaoPostagem traz o contrato e a DR do cartão.
+const tokenSchema = z.object({
+  token: z.string().min(10),
+  expiraEm: z.string().optional(),
+  zoneOffset: z.string().regex(/^[+-]\d{2}:\d{2}$/).optional(),
+  cartaoPostagem: z.object({ contrato: z.string().optional(), dr: z.number().int().optional() }).passthrough().optional(),
+}).passthrough();
 const priceSchema = z.object({
   pcFinal: z.union([z.string(), z.number()]).optional(),
   txErro: z.string().optional(),
@@ -58,6 +65,7 @@ export class CorreiosShippingProvider implements ShippingProvider {
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch;
   private token: { value: string; expiresAt: number } | null = null;
+  private tokenContract: { contract: string; dr?: number } | null = null;
   private tokenPromise: Promise<string> | null = null;
   private cache = new Map<string, { at: number; result: ShippingProviderResult }>();
 
@@ -88,12 +96,15 @@ export class CorreiosShippingProvider implements ShippingProvider {
 
     const results = await Promise.all(SHIPPING_SERVICES.map(async (service): Promise<ShippingOption | 'unsupported' | 'error'> => {
       const code = this.config.serviceCodes[service.id];
+      // Contrato e DR do .env têm prioridade; senão, os que o próprio token devolve para o cartão.
+      const contract = this.config.contract ?? this.tokenContract?.contract;
+      const dr = this.config.contract ? this.config.dr : this.tokenContract?.dr;
       const priceParams = new URLSearchParams({
         cepOrigem: request.originCep!, cepDestino: request.destinationCep!,
         psObjeto: String(Math.max(1, Math.ceil(parcel.weightGrams))), tpObjeto: '2',
         comprimento: String(toCm(parcel.lengthMm)), largura: String(toCm(parcel.widthMm)), altura: String(toCm(parcel.heightMm)),
-        ...(this.config.contract ? { nuContrato: this.config.contract } : {}),
-        ...(this.config.contract && this.config.dr !== undefined ? { nuDR: String(this.config.dr) } : {}),
+        ...(contract ? { nuContrato: contract } : {}),
+        ...(contract && dr !== undefined ? { nuDR: String(dr) } : {}),
       });
       const deadlineParams = new URLSearchParams({ cepOrigem: request.originCep!, cepDestino: request.destinationCep! });
       const [price, deadline] = await Promise.all([
@@ -157,7 +168,11 @@ export class CorreiosShippingProvider implements ShippingProvider {
     }
     const parsed = tokenSchema.safeParse(await response.json().catch(() => null));
     if (!parsed.success) throw new Error('Resposta de autenticação dos Correios fora do formato esperado.');
-    const expires = parsed.data.expiraEm ? Date.parse(parsed.data.expiraEm) : NaN;
+    const rawExpiry = parsed.data.expiraEm;
+    const hasZone = rawExpiry ? /(?:Z|[+-]\d{2}:\d{2})$/.test(rawExpiry) : false;
+    const expires = rawExpiry ? Date.parse(hasZone ? rawExpiry : rawExpiry + (parsed.data.zoneOffset ?? '-03:00')) : NaN;
+    const card = parsed.data.cartaoPostagem;
+    this.tokenContract = card?.contrato ? { contract: card.contrato, dr: card.dr } : null;
     // Sem data de expiração reconhecível, renova em 1 h (a vigência documentada é 24 h).
     this.token = { value: parsed.data.token, expiresAt: Number.isFinite(expires) ? expires : Date.now() + 60 * 60_000 };
     return this.token.value;

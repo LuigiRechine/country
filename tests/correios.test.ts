@@ -141,4 +141,35 @@ describe('provedor Correios', () => {
     expect(priceUrl.searchParams.get('nuContrato')).toBe('9912345678');
     expect(priceUrl.searchParams.get('nuDR')).toBe('72');
   });
+
+  it('sem contrato no .env, usa o contrato e a DR que o token devolve (formato real)', async () => {
+    const fetchImpl = fakeCorreios({
+      token: () => json(201, {
+        ambiente: 'PRODUCAO', expiraEm: '2099-12-19T12:00:00', zoneOffset: '-03:00', token: 'token-de-teste-123456',
+        cartaoPostagem: { contrato: '9912345678', numero: '0067599079', dr: 74, api: [34, 35] },
+      }),
+    });
+    const result = await new CorreiosShippingProvider(config(fetchImpl)).quote(request());
+    expect(result.ok).toBe(true);
+    const priceUrl = new URL(String(fetchImpl.mock.calls.find((c) => String(c[0]).includes('/preco/'))![0]));
+    expect(priceUrl.searchParams.get('nuContrato')).toBe('9912345678');
+    expect(priceUrl.searchParams.get('nuDR')).toBe('74');
+  });
+
+  it('interpreta a validade do token sem fuso usando o zoneOffset (renova só depois de expirar)', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-18T15:00:00Z'), toFake: ['Date'] });
+    try {
+      // 13:00 em -03:00 = 16:00Z: válido por 1 h a partir das 15:00Z.
+      const fetchImpl = fakeCorreios({ token: () => json(201, { token: 'token-de-teste-123456', expiraEm: '2026-12-18T13:00:00', zoneOffset: '-03:00' }) });
+      const provider = new CorreiosShippingProvider(config(fetchImpl));
+      await provider.quote(request());
+      await provider.quote(request({ destinationCep: '01310100', destinationState: 'SP' }));
+      expect(fetchImpl.mock.calls.filter((c) => String(c[0]).includes('/token/'))).toHaveLength(1);
+      vi.setSystemTime(new Date('2026-12-18T16:30:00Z'));
+      await provider.quote(request({ destinationCep: '20040002', destinationState: 'RJ' }));
+      expect(fetchImpl.mock.calls.filter((c) => String(c[0]).includes('/token/'))).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
