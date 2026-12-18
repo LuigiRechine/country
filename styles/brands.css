@@ -2,7 +2,7 @@
 
 /* ─── Seção ──────────────────────────────────────────────── */
 .brands-section {
-  background: #ffffff;
+  background: var(--color-white);
   padding: 88px 0 96px;
   overflow: hidden;
 }
@@ -31,7 +31,7 @@
   display: block;
   width: 40px;
   height: 1px;
-  background: #C9A227;
+  background: var(--color-gold-500);
 }
 
 .brands-eyebrow-text {
@@ -39,21 +39,21 @@
   font-weight: 700;
   letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: #C9A227;
+  color: var(--color-gold-500);
 }
 
 .brands-title {
-  font-family: 'Georgia', serif;
+  font-family: var(--font-heading);
   font-size: clamp(2rem, 4vw, 2.8rem);
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   letter-spacing: -0.5px;
   margin: 0 0 12px;
 }
 
 .brands-subtitle {
   font-size: 1.05rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   max-width: 540px;
   margin: 0 auto;
   line-height: 1.6;
@@ -78,12 +78,12 @@
 
 .brands-track-wrapper::before {
   left: 0;
-  background: linear-gradient(to right, #EFEBE9, transparent);
+  background: linear-gradient(to right, var(--color-brown-100), transparent);
 }
 
 .brands-track-wrapper::after {
   right: 0;
-  background: linear-gradient(to left, #EFEBE9, transparent);
+  background: linear-gradient(to left, var(--color-brown-100), transparent);
 }
 
 /* trilho que contém os dois conjuntos de logos (loop infinito) */
@@ -107,7 +107,7 @@
 
 /* ─── Card individual ────────────────────────────────────── */
 .brand-card {
-  background: #ffffff;
+  background: var(--color-white);
   border: 1.5px solid #E5D9C8;
   border-radius: 12px;
   width: 180px;
@@ -123,7 +123,7 @@
 }
 
 .brand-card:hover {
-  border-color: #C9A227;
+  border-color: var(--color-gold-500);
   box-shadow: 0 8px 24px rgba(62, 39, 35, 0.12);
   transform: translateY(-4px);
 }

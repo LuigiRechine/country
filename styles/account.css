@@ -1,7 +1,7 @@
 /* --- ESTILO GERAL DA PÁGINA --- */
 .account-page {
-  background: #f8f5f0; /* Fundo claro fixo */
-  color: #3E2723;      /* Texto marrom country fixo */
+  background: var(--color-cream-50); /* Fundo claro fixo */
+  color: var(--color-brown-900);      /* Texto marrom country fixo */
   min-height: 80vh;
   padding: 80px 20px;
 }
@@ -14,10 +14,10 @@
 .account-container h1 {
   text-align: left;
   margin-bottom: 30px;
-  color: #3E2723;
+  color: var(--color-brown-900);
   font-size: 2rem;
   font-weight: 700;
-  border-bottom: 2px solid #e5d9c0;
+  border-bottom: 2px solid var(--color-cream-300);
   padding-bottom: 15px;
 }
 
@@ -38,7 +38,7 @@
   padding: 20px;
   border-radius: 16px;
   box-shadow: 0 8px 25px rgba(62, 39, 35, 0.05);
-  border: 1px solid #e5d9c0;
+  border: 1px solid var(--color-cream-300);
 }
 
 /* Botões das Abas */
@@ -46,9 +46,9 @@
   width: 100%;
   text-align: left;
   padding: 14px 20px;
-  border: 1px solid #e5d9c0;
+  border: 1px solid var(--color-cream-300);
   background: white;
-  color: #5D4037; /* Força o texto do botão inativo a ser marrom escuro */
+  color: var(--color-brown-700); /* Força o texto do botão inativo a ser marrom escuro */
   border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
@@ -57,25 +57,25 @@
 
 .tab-btn:hover {
   background: #fdfbf7;
-  color: #3E2723;
+  color: var(--color-brown-900);
   padding-left: 25px; /* Efeito sutil de deslocamento */
 }
 
 .tab-btn.active {
-  background: #3E2723;
-  color: #ffffff; /* Texto sempre branco no botão ativo */
+  background: var(--color-brown-900);
+  color: var(--color-white); /* Texto sempre branco no botão ativo */
   padding-left: 25px;
-  border-color: #3E2723;
+  border-color: var(--color-brown-900);
 }
 
 /* --- CONTEÚDO DA PÁGINA (COLUNA DIREITA) --- */
 .account-content {
   background: white; /* Garante fundo branco fixo */
-  color: #3E2723;    /* Texto marrom por padrão */
+  color: var(--color-brown-900);    /* Texto marrom por padrão */
   padding: 40px;
   border-radius: 16px;
   box-shadow: 0 8px 25px rgba(62, 39, 35, 0.08);
-  border: 1px solid #e5d9c0;
+  border: 1px solid var(--color-cream-300);
   min-height: 450px;
 }
 
@@ -84,9 +84,9 @@
   display: flex;
   justify-content: space-between;
   padding: 20px;
-  background: #ffffff; /* Fundo branco fixo contra modo escuro */
-  color: #3E2723;      /* Texto escuro fixo */
-  border: 1px solid #e5d9c0;
+  background: var(--color-white); /* Fundo branco fixo contra modo escuro */
+  color: var(--color-brown-900);      /* Texto escuro fixo */
+  border: 1px solid var(--color-cream-300);
   border-radius: 12px;
   margin-bottom: 16px;
 }
@@ -95,7 +95,7 @@
 
 
 /* --- RESPONSIVIDADE PARA CELULARES --- */
-@media (max-width: 850px) {
+@media (max-width: 900px) {
   .account-layout {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -134,28 +134,28 @@
   flex-wrap: wrap;
   padding: 18px 20px;
   margin-bottom: 14px;
-  background: #fff;
-  color: #3E2723;
-  border: 1px solid #e5d9c0;
+  background: var(--color-white);
+  color: var(--color-brown-900);
+  border: 1px solid var(--color-cream-300);
   border-radius: 12px;
 }
-.address-card p { margin: 2px 0; color: #5D4037; }
+.address-card p { margin: 2px 0; color: var(--color-brown-700); }
 .address-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 .order-card--link { text-decoration: none; transition: border-color 0.2s ease; }
-.order-card--link:hover { border-color: #C9A227; }
-.order-card p { margin: 2px 0; color: #5D4037; }
+.order-card--link:hover { border-color: var(--color-gold-500); }
+.order-card p { margin: 2px 0; color: var(--color-brown-700); }
 .order-total { font-weight: 700; white-space: nowrap; }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .account-content { padding: 24px 18px; }
 }
 
 .account-tab-content h2 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   margin-bottom: 20px;
 }
-.account-tab-content > p { margin-bottom: 16px; color: #5D4037; }
+.account-tab-content > p { margin-bottom: 16px; color: var(--color-brown-700); }
 .account-content .auth-form .input-group { margin-bottom: 16px; }
-.account-content .auth-form input:disabled { background: #f3eee4; color: #8d6e5a; }
+.account-content .auth-form input:disabled { background: #f3eee4; color: var(--color-brown-500); }
 .account-content .auth-form .auth-btn { width: auto; }

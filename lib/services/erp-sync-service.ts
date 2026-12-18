@@ -14,7 +14,8 @@ import { getErpAdapter } from '@/lib/erp';
 const STALE_QUEUE_MS = 5 * 60_000;
 
 export function buildErpOrderPayload(order: OrderWithDetails): ErpOrderPayload {
-  const payment = order.payments[0];
+  // O pagamento que vale é o aprovado (o registro manual criado com o pedido pode continuar pendente).
+  const payment = order.payments.find((p) => p.status === 'APPROVED') ?? order.payments[0];
   return erpOrderPayloadSchema.parse({
     orderCode: order.code,
     idempotencyKey: `erp-order-${order.code}`,
@@ -31,10 +32,10 @@ export function buildErpOrderPayload(order: OrderWithDetails): ErpOrderPayload {
     })),
     totals: {
       currency: 'BRL', subtotalCents: order.subtotalCents, discountCents: order.discountCents,
-      shippingCents: order.shippingCents, shippingStatus: order.shippingStatus, totalCents: order.totalCents,
+      shippingCents: order.shippingCents, shippingStatus: order.shippingStatus, shippingService: order.shippingService, totalCents: order.totalCents,
     },
     payment: {
-      method: order.paymentMethod, status: order.paymentStatus, installments: order.installments,
+      method: payment?.method ?? order.paymentMethod, status: order.paymentStatus, installments: payment?.installments ?? order.installments,
       confirmedAt: payment?.confirmedAt?.toISOString() ?? null, gatewayTransactionId: payment?.gatewayTransactionId ?? null,
     },
   });

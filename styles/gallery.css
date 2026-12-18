@@ -24,7 +24,7 @@
 }
 
 .thumbnail.active {
-  border-color: #8B4513;
+  border-color: var(--color-leather);
   box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.2);
 }
 

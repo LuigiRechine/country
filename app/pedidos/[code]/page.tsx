@@ -19,7 +19,8 @@ import '@/styles/orderPage.css';
 export const metadata: Metadata = { title: 'Pedido' };
 
 // Eventos internos de integração não são mostrados ao cliente.
-const HIDDEN_EVENTS = new Set(['ERP_ACCEPTED', 'ERP_UPDATE_SENT', 'PAYMENT_DIVERGENCE', 'PAYMENT_CHARGEBACK', 'PAYMENT_ON_CANCELLED_ORDER']);
+// ADMIN_* e ORDER_VALIDATED registram quem agiu no painel: informação interna da loja.
+const HIDDEN_EVENTS = new Set(['ERP_ACCEPTED', 'ERP_UPDATE_SENT', 'PAYMENT_DIVERGENCE', 'PAYMENT_CHARGEBACK', 'PAYMENT_ON_CANCELLED_ORDER', 'ORDER_VALIDATED', 'ADMIN_ORDER_CANCELLED']);
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ novo?: string }> }) {
   const { code } = await params;

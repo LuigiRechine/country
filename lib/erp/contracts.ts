@@ -86,6 +86,8 @@ export const erpTotalsSchema = z.object({
   /** Nulo enquanto o frete não tem valor definido. */
   shippingCents: cents.nullable(),
   shippingStatus: z.enum(['FREE', 'PAID', 'PENDING_QUOTE']),
+  /** Modalidade de envio escolhida (ex.: PAC, SEDEX), quando houver. */
+  shippingService: z.string().nullish(),
   totalCents: cents,
 });
 

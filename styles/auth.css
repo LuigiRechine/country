@@ -1,5 +1,5 @@
 .auth-page {
-  background: #f8f5f0;
+  background: var(--color-cream-50);
   min-height: 80vh;
   padding: 80px 20px;
   display: flex;
@@ -18,14 +18,14 @@
 
 .auth-container h1 {
   text-align: center;
-  color: #3E2723;
+  color: var(--color-brown-900);
   font-size: 2.2rem;
   margin-bottom: 8px;
 }
 
 .auth-subtitle {
   text-align: center;
-  color: #8d6e5a;
+  color: var(--color-brown-500);
   margin-bottom: 40px;
 }
 
@@ -37,26 +37,26 @@
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
-  color: #5D4037;
+  color: var(--color-brown-700);
 }
 
 .auth-form input {
   width: 100%;
   padding: 16px;
-  border: 2px solid #d4c9b8;
+  border: 2px solid var(--color-cream-400);
   border-radius: 10px;
   font-size: 1.05rem;
 }
 
 .auth-form input:focus {
   outline: none;
-  border-color: #C9A227;
+  border-color: var(--color-gold-500);
 }
 
 .auth-btn {
   width: 100%;
   padding: 16px;
-  background: #3E2723;
+  background: var(--color-brown-900);
   color: white;
   border: none;
   border-radius: 12px;
@@ -68,8 +68,8 @@
 }
 
 .auth-btn:hover {
-  background: #C9A227;
-  color: #3E2723;
+  background: var(--color-gold-500);
+  color: var(--color-brown-900);
 }
 
 .auth-links {
@@ -78,11 +78,11 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  color: #5D4037;
+  color: var(--color-brown-700);
 }
 
 .auth-link {
-  color: #C9A227;
+  color: var(--color-gold-500);
   font-weight: 600;
   text-decoration: none;
 }
@@ -92,7 +92,7 @@
 }
 
 .auth-links a {
-  color: #C9A227;
+  color: var(--color-gold-500);
   text-decoration: none;
 }
 
@@ -122,12 +122,12 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: #8d6e5a;
+  color: var(--color-brown-500);
   padding: 4px;
 }
 
 .toggle-password:hover {
-  color: #C9A227;
+  color: var(--color-gold-500);
 }
 
 .success-message {
@@ -136,38 +136,38 @@
 }
 
 .success-message h1 {
-  color: #15803d;
+  color: var(--color-success);
   margin-bottom: 20px;
 }
 
 .success-message p {
   margin-bottom: 30px;
   line-height: 1.6;
-  color: #5D4037;
+  color: var(--color-brown-700);
 }
 /* --- Mensagens e validação dos formulários --- */
 .field-error {
   margin-top: 6px;
-  color: #B91C1C;
+  color: var(--color-danger);
   font-size: 0.85rem;
 }
 .form-message {
   margin-bottom: 18px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #FFF8E1;
-  border: 1.5px solid #C9A227;
-  color: #3E2723;
+  background: var(--color-gold-50);
+  border: 1.5px solid var(--color-gold-500);
+  color: var(--color-brown-900);
   font-size: 0.92rem;
   line-height: 1.5;
 }
 .form-message--error {
-  background: #FEF2F2;
-  border-color: #FCA5A5;
-  color: #991B1B;
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-strong);
 }
 .form-message--ok {
-  background: #F0FDF4;
-  border-color: #86EFAC;
-  color: #166534;
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success-strong);
 }

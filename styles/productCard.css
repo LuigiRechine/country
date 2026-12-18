@@ -1,7 +1,7 @@
 /* styles/productCard.css — Estação Country */
 
 .pc-card {
-  background: #ffffff;
+  background: var(--color-white);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(62, 39, 35, 0.08);
@@ -21,7 +21,7 @@
   position: relative;
   height: 300px;
   overflow: hidden;
-  background: #D7CCC8;
+  background: var(--color-brown-200);
 }
 
 .pc-image {
@@ -42,22 +42,22 @@
   border-radius: 20px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--color-white);
   letter-spacing: 0.5px;
   z-index: 2;
   text-transform: uppercase;
 }
 
-.tag-novo           { background: #15803d; }
-.tag-oferta         { background: #b91c1c; }
-.tag-mais-vendido   { background: #C9A227; color: #3E2723; }
+.tag-novo           { background: var(--color-success); }
+.tag-oferta         { background: var(--color-danger); }
+.tag-mais-vendido   { background: var(--color-gold-500); color: var(--color-brown-900); }
 
 .pc-desconto {
   position: absolute;
   top: 14px;
   right: 52px;
-  background: #b91c1c;
-  color: #ffffff;
+  background: var(--color-danger);
+  color: var(--color-white);
   font-size: 0.75rem;
   font-weight: 700;
   padding: 4px 8px;
@@ -69,7 +69,7 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  background: #ffffff;
+  background: var(--color-white);
   border: none;
   width: 38px;
   height: 38px;
@@ -80,7 +80,7 @@
   cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
   z-index: 2;
-  color: #5D4037;
+  color: var(--color-brown-700);
 }
 
 .pc-fav-btn:hover {
@@ -99,17 +99,17 @@
 .pc-marca {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #8d6e5a;
+  color: var(--color-brown-500);
   letter-spacing: 1px;
   text-transform: uppercase;
   margin-bottom: 4px;
 }
 
 .pc-nome {
-  font-family: 'Georgia', serif;
+  font-family: var(--font-heading);
   font-size: 1.1rem;
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   line-height: 1.3;
   margin-bottom: 10px;
 }
@@ -121,10 +121,10 @@
   margin-bottom: 12px;
 }
 
-.pc-stars { color: #C9A227; font-size: 1rem; }
+.pc-stars { color: var(--color-gold-500); font-size: 1rem; }
 .pc-rating-num {
   font-size: 0.85rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   font-weight: 600;
 }
 
@@ -138,7 +138,7 @@
 .pc-preco {
   font-size: 1.45rem;
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
 }
 
 .pc-preco-antigo {
@@ -149,7 +149,7 @@
 
 .pc-parcelas {
   font-size: 0.88rem;
-  color: #15803d;
+  color: var(--color-success);
   font-weight: 600;
   margin-bottom: 16px;
 }
@@ -165,7 +165,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--color-white);
   box-shadow: 0 0 0 1.5px #d1c9c5;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -173,7 +173,7 @@
 
 .pc-cor:hover {
   transform: scale(1.15);
-  box-shadow: 0 0 0 2.5px #C9A227;
+  box-shadow: 0 0 0 2.5px var(--color-gold-500);
 }
 
 /* Tamanhos */
@@ -189,7 +189,7 @@
   border: 1px solid #d1c9c5;
   border-radius: 6px;
   font-size: 0.9rem;
-  background: #fff;
+  background: var(--color-white);
   cursor: pointer;
   transition: all 0.2s ease;
   color: black;
@@ -197,15 +197,15 @@
 
 .pc-tamanho:hover,
 .pc-tamanho--active {
-  border-color: #C9A227;
-  background: #FEFCE8;
-  color: #3E2723;
+  border-color: var(--color-gold-500);
+  background: var(--color-warning-bg);
+  color: var(--color-brown-900);
   font-weight: 600;
 }
 
 .pc-tamanho-more {
   padding: 6px 10px;
-  color: #8d6e5a;
+  color: var(--color-brown-500);
   font-size: 0.85rem;
   text-decoration: none;
 }
@@ -235,30 +235,30 @@
 }
 
 .pc-add-btn {
-  background: #C9A227;
-  color: #3E2723;
-  border: 2px solid #C9A227;
+  background: var(--color-gold-500);
+  color: var(--color-brown-900);
+  border: 2px solid var(--color-gold-500);
 }
 
 .pc-add-btn:hover {
-  background: #3E2723;
-  color: #ffffff;
-  border-color: #3E2723;
+  background: var(--color-brown-900);
+  color: var(--color-white);
+  border-color: var(--color-brown-900);
 }
 
 .pc-btn {
-  background: #3E2723;
-  color: #ffffff;
-  border: 2px solid #3E2723;
+  background: var(--color-brown-900);
+  color: var(--color-white);
+  border: 2px solid var(--color-brown-900);
 }
 
 .pc-btn:hover {
-  background: #ffffff;
-  color: #3E2723;
+  background: var(--color-white);
+  color: var(--color-brown-900);
 }
 
 .pc-add-btn--ok {
-  background: #15803d;
+  background: var(--color-success);
   color: white;
-  border-color: #15803d;
+  border-color: var(--color-success);
 }

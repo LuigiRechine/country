@@ -2,7 +2,7 @@
 
 /* ─── Seção ──────────────────────────────────────────────── */
 .contact-section {
-  background: #EFEBE9;
+  background: var(--color-brown-100);
   padding: 80px 0 112px;
   min-height: 70vh;
 }
@@ -29,7 +29,7 @@
   display: block;
   width: 40px;
   height: 1px;
-  background: #C9A227;
+  background: var(--color-gold-500);
 }
 
 .contact-eyebrow-text {
@@ -37,22 +37,22 @@
   font-weight: 700;
   letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: #C9A227;
+  color: var(--color-gold-500);
 }
 
 /* ─── Cabeçalho ──────────────────────────────────────────── */
 .contact-title {
-  font-family: 'Georgia', serif;
+  font-family: var(--font-heading);
   font-size: clamp(2rem, 5vw, 2.8rem);
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   letter-spacing: -0.5px;
   margin: 0 0 12px;
 }
 
 .contact-subtitle {
   font-size: 1.05rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   line-height: 1.65;
   margin: 0 0 48px;
   max-width: 480px;
@@ -61,8 +61,8 @@
 /* ─── Card ───────────────────────────────────────────────── */
 .contact-card {
   width: 100%;
-  background: #ffffff;
-  border: 1.5px solid #EDE4D5;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-cream-200);
   border-radius: 18px;
   padding: 40px 40px 36px;
   box-shadow:
@@ -77,7 +77,7 @@
   align-items: center;
   gap: 12px;
   padding-bottom: 24px;
-  border-bottom: 1px solid #EDE4D5;
+  border-bottom: 1px solid var(--color-cream-200);
   margin-bottom: 28px;
 }
 
@@ -87,10 +87,10 @@
 }
 
 .contact-card-title {
-  font-family: 'Georgia', serif;
+  font-family: var(--font-heading);
   font-size: 1.2rem;
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   margin: 0;
 }
 
@@ -122,12 +122,12 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #EFEBE9;
+  background: var(--color-brown-100);
   border: 1px solid #E0D5CC;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5D4037;
+  color: var(--color-brown-700);
   flex-shrink: 0;
   margin-top: 1px;
   transition: border-color 0.25s, background 0.25s, color 0.25s;
@@ -135,8 +135,8 @@
 
 .contact-item:hover .contact-item-icon {
   background: #FDF8EF;
-  border-color: #C9A227;
-  color: #C9A227;
+  border-color: var(--color-gold-500);
+  color: var(--color-gold-500);
 }
 
 /* Corpo */
@@ -151,12 +151,12 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #C9A227;
+  color: var(--color-gold-500);
 }
 
 .contact-item-value {
   font-size: 0.95rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   line-height: 1.55;
   display: flex;
   flex-direction: column;
@@ -164,12 +164,12 @@
 
 .contact-item-link {
   text-decoration: none;
-  color: #5D4037;
+  color: var(--color-brown-700);
   transition: color 0.2s;
 }
 
 .contact-item-link:hover {
-  color: #C9A227;
+  color: var(--color-gold-500);
 }
 
 /* ─── Redes sociais ──────────────────────────────────────── */
@@ -179,7 +179,7 @@
   justify-content: space-between;
   padding-top: 28px;
   margin-top: 4px;
-  border-top: 1px solid #EDE4D5;
+  border-top: 1px solid var(--color-cream-200);
   gap: 16px;
   flex-wrap: wrap;
 }
@@ -187,7 +187,7 @@
 .contact-socials-label {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #A1887F;
+  color: var(--color-brown-400);
   letter-spacing: 0.3px;
 }
 
@@ -200,12 +200,12 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #EFEBE9;
+  background: var(--color-brown-100);
   border: 1.5px solid #E0D5CC;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5D4037;
+  color: var(--color-brown-700);
   text-decoration: none;
   transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.2s;
 }
@@ -216,14 +216,14 @@
 }
 
 .contact-social-btn:hover {
-  background: #3E2723;
-  border-color: #3E2723;
-  color: #EFEBE9;
+  background: var(--color-brown-900);
+  border-color: var(--color-brown-900);
+  color: var(--color-brown-100);
   transform: translateY(-2px);
 }
 
 /* ─── Responsividade ─────────────────────────────────────── */
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .contact-section {
     padding: 56px 0 80px;
   }
@@ -244,7 +244,7 @@
 .contact-item-body { min-width: 0; }
 .contact-item-value { overflow-wrap: anywhere; }
 
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .contact-container { padding: 0 16px; }
   .contact-card { padding: 24px 16px; }
 }

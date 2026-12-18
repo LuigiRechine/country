@@ -1,7 +1,7 @@
 /* navbar.css - Tema Country */
 .navbar {
-  background: linear-gradient(180deg, #3F2A1E 0%, #2C1F14 100%);
-  border-bottom: 3px solid #D4A017;
+  background: linear-gradient(180deg, #3F2A1E 0%, var(--color-brown-850) 100%);
+  border-bottom: 3px solid var(--color-gold-400);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
   position: fixed;
   top: 0;
@@ -23,14 +23,14 @@
 }
 
 .nav-link {
-  color: #EDE4D5;
+  color: var(--color-cream-200);
   font-weight: 600;
   transition: all 0.3s ease;
   position: relative;
 }
 
 .nav-link:hover {
-  color: #D4A017;
+  color: var(--color-gold-400);
   transform: translateY(-2px);
 }
 
@@ -41,7 +41,7 @@
   height: 2px;
   bottom: -4px;
   left: 0;
-  background-color: #D4A017;
+  background-color: var(--color-gold-400);
   transition: width 0.3s ease;
 }
 
@@ -52,7 +52,7 @@
 .search-input {
   background-color: #1C140F;
   border: 2px solid #5C4634;
-  color: #EDE4D5;
+  color: var(--color-cream-200);
   box-sizing: border-box; /* Garante que padding e borda não aumentem a altura real do input */
   height: 42px; /* Fixa uma altura para que nenhum CSS externo consiga deformá-lo */
 }
@@ -61,7 +61,7 @@
 }
 
 .search-input:focus {
-  border-color: #D4A017;
+  border-color: var(--color-gold-400);
   box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.2);
 }
 
@@ -73,13 +73,13 @@
 .cart-icon:hover,
 .account-icon:hover {
   transform: scale(1.15);
-  color: #D4A017;
+  color: var(--color-gold-400);
 }
 
 /* Mobile Menu */
 .mobile-menu {
-  background: #2C1F14;
-  border-top: 2px solid #D4A017;
+  background: var(--color-brown-850);
+  border-top: 2px solid var(--color-gold-400);
 }
 
 

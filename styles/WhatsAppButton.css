@@ -10,8 +10,8 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: #25D366;
-  color: #ffffff;
+  background: var(--color-whatsapp);
+  color: var(--color-white);
 
   display: flex;
   align-items: center;
@@ -59,8 +59,8 @@
   right: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%) translateX(6px);
-  background: #1A1108;
-  color: #EFEBE9;
+  background: var(--color-brown-950);
+  color: var(--color-brown-100);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -82,7 +82,7 @@
   left: 100%;
   transform: translateY(-50%);
   border: 6px solid transparent;
-  border-left-color: #1A1108;
+  border-left-color: var(--color-brown-950);
 }
 
 /* Tooltip aparece no hover APENAS em desktop */
@@ -108,7 +108,7 @@
 }
 
 /* ─── Mobile ─────────────────────────────────────────────── */
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .wpp-btn {
     width: 52px;
     height: 52px;

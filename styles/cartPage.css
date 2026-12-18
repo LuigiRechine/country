@@ -1,6 +1,6 @@
 /* cartPage.css */
 .cart-page {
-  background: #EFEBE9;
+  background: var(--color-brown-100);
   min-height: 100vh;
   padding-bottom: 80px;
 }
@@ -20,10 +20,10 @@
   gap: 12px;
 }
 .cart-page-title {
-  font-family: 'Georgia', serif;
+  font-family: var(--font-heading);
   font-size: clamp(1.8rem, 4vw, 2.4rem);
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   margin: 0;
 }
 .cart-page-clear {
@@ -31,23 +31,23 @@
   align-items: center;
   gap: 6px;
   background: none;
-  border: 1.5px solid #D7CCC8;
+  border: 1.5px solid var(--color-brown-200);
   border-radius: 6px;
   padding: 8px 16px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #8d6e5a;
+  color: var(--color-brown-500);
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
 }
-.cart-page-clear:hover { border-color: #b91c1c; color: #b91c1c; }
+.cart-page-clear:hover { border-color: var(--color-danger); color: var(--color-danger); }
 .cart-layout {
   display: grid;
   grid-template-columns: 1fr 360px;
   gap: 32px;
   align-items: start;
 }
-@media (max-width: 960px) {
+@media (max-width: 900px) {
   .cart-layout { grid-template-columns: 1fr; }
   .cart-page-container { padding: 0 20px; }
 }
@@ -55,7 +55,7 @@
   .cart-page-container { padding: 0 16px; }
 }
 
-.cart-page-loading { color: #5D4037; padding: 40px 0; }
+.cart-page-loading { color: var(--color-brown-700); padding: 40px 0; }
 .cart-page-confirm {
   display: flex;
   flex-wrap: wrap;
@@ -63,17 +63,17 @@
   gap: 12px;
   margin-bottom: 24px;
   padding: 14px 18px;
-  background: #fff;
-  border: 1.5px solid #EDE4D5;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-cream-200);
   border-radius: 12px;
-  color: #3E2723;
+  color: var(--color-brown-900);
 }
 .cart-page-confirm button {
   padding: 8px 14px;
-  border: 1.5px solid #3E2723;
+  border: 1.5px solid var(--color-brown-900);
   border-radius: 8px;
   background: transparent;
-  color: #3E2723;
+  color: var(--color-brown-900);
   font-weight: 600;
   cursor: pointer;
 }

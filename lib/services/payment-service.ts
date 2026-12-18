@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db/client';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { AppError } from '@/lib/errors';
+import { PAYMENT_STATUS_LABEL } from '@/lib/order-status';
 import type { Prisma } from '@/generated/prisma/client';
 import type { PaymentMethod, PaymentProvider, PaymentStatus } from '@/generated/prisma/enums';
 
@@ -123,7 +124,7 @@ export async function applyPaymentUpdate(update: PaymentUpdate): Promise<Payment
     await tx.orderEvent.create({
       data: {
         orderId: order.id, source: 'PAYMENT', type: 'PAYMENT_STATUS',
-        description: `Pagamento: ${order.paymentStatus} → ${orderPaymentStatus}.`,
+        description: `Pagamento: ${PAYMENT_STATUS_LABEL[order.paymentStatus]} → ${PAYMENT_STATUS_LABEL[orderPaymentStatus]}.`,
         ...(confirm ? { fromStatus: 'AWAITING_PAYMENT', toStatus: 'CONFIRMED' } : {}),
       },
     });

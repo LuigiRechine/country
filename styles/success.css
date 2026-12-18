@@ -1,5 +1,5 @@
 .success-page {
-  background: #f8f5f0;
+  background: var(--color-cream-50);
   min-height: 80vh;
   padding: 60px 20px 100px;
   display: flex;
@@ -14,7 +14,7 @@
 }
 
 .success-icon {
-  color: #15803d;
+  color: var(--color-success);
   margin-bottom: 24px;
   display: flex;
   justify-content: center;
@@ -22,14 +22,14 @@
 
 .success-container h1 {
   font-size: 2.6rem;
-  color: #3E2723;
+  color: var(--color-brown-900);
   margin-bottom: 16px;
   font-weight: 700;
 }
 
 .success-subtitle {
   font-size: 1.25rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   margin-bottom: 40px;
 }
 
@@ -50,7 +50,7 @@
 
 .order-info span {
   font-weight: 700;
-  color: #C9A227;
+  color: var(--color-gold-500);
 }
 
 /* Detalhes */
@@ -76,7 +76,7 @@
 
 .detail-card strong {
   display: block;
-  color: #3E2723;
+  color: var(--color-brown-900);
   margin-bottom: 4px;
 }
 
@@ -102,34 +102,34 @@
 }
 
 .btn-primary {
-  background: #3E2723;
+  background: var(--color-brown-900);
   color: white;
 }
 
 .btn-primary:hover {
-  background: #C9A227;
-  color: #3E2723;
+  background: var(--color-gold-500);
+  color: var(--color-brown-900);
   transform: translateY(-3px);
 }
 
 .btn-secondary {
   background: transparent;
-  color: #3E2723;
-  border: 2px solid #3E2723;
+  color: var(--color-brown-900);
+  border: 2px solid var(--color-brown-900);
 }
 
 .btn-secondary:hover {
-  background: #3E2723;
+  background: var(--color-brown-900);
   color: white;
 }
 
 .success-note {
-  color: #8d6e5a;
+  color: var(--color-brown-500);
   font-style: italic;
 }
 
 /* Responsivo */
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .success-container h1 {
     font-size: 2.2rem;
   }

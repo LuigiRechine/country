@@ -2,8 +2,8 @@
 .filter-sidebar {
   width: 272px;
   flex-shrink: 0;
-  background: #ffffff;
-  border: 1.5px solid #EDE4D5;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-cream-200);
   border-radius: 14px;
   padding: 28px 24px;
   position: sticky;
@@ -11,10 +11,10 @@
   max-height: calc(100vh - 120px);
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #D7CCC8 transparent;
+  scrollbar-color: var(--color-brown-200) transparent;
 }
 .filter-sidebar::-webkit-scrollbar { width: 4px; }
-.filter-sidebar::-webkit-scrollbar-thumb { background: #D7CCC8; border-radius: 4px; }
+.filter-sidebar::-webkit-scrollbar-thumb { background: var(--color-brown-200); border-radius: 4px; }
 
 .sidebar-header {
   display: flex;
@@ -23,10 +23,10 @@
   margin-bottom: 24px;
 }
 .sidebar-title {
-  font-family: 'Georgia', serif;
+  font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   margin: 0;
 }
 .sidebar-header-actions {
@@ -36,7 +36,7 @@
 }
 .sidebar-clear-btn {
   font-size: 0.78rem;
-  color: #C9A227;
+  color: var(--color-gold-500);
   background: none;
   border: none;
   cursor: pointer;
@@ -44,19 +44,19 @@
   padding: 0;
   transition: color 0.2s;
 }
-.sidebar-clear-btn:hover { color: #A07818; }
+.sidebar-clear-btn:hover { color: var(--color-gold-700); }
 .sidebar-close-btn {
   display: none;
   background: none;
   border: none;
   font-size: 1.1rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   cursor: pointer;
   padding: 4px;
   line-height: 1;
   transition: color 0.2s;
 }
-.sidebar-close-btn:hover { color: #3E2723; }
+.sidebar-close-btn:hover { color: var(--color-brown-900); }
 
 .filter-group { margin-bottom: 4px; }
 .filter-group-title {
@@ -64,12 +64,12 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #3E2723;
+  color: var(--color-brown-900);
   margin: 0 0 14px;
 }
 .filter-divider {
   height: 1px;
-  background: #EDE4D5;
+  background: var(--color-cream-200);
   margin: 20px 0;
 }
 
@@ -91,29 +91,29 @@
 .filter-checkbox {
   width: 16px;
   height: 16px;
-  accent-color: #C9A227;
+  accent-color: var(--color-gold-500);
   cursor: pointer;
   flex-shrink: 0;
 }
 .filter-radio-label {
   font-size: 0.9rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   transition: color 0.2s;
 }
-.filter-radio-item:hover .filter-radio-label { color: #3E2723; }
+.filter-radio-item:hover .filter-radio-label { color: var(--color-brown-900); }
 
 /* Preço */
 .filter-price-range { display: flex; flex-direction: column; gap: 10px; }
 .filter-range-input {
   width: 100%;
-  accent-color: #C9A227;
+  accent-color: var(--color-gold-500);
   cursor: pointer;
 }
 .filter-price-labels {
   display: flex;
   justify-content: space-between;
   font-size: 0.82rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   font-weight: 600;
 }
 
@@ -123,31 +123,31 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 0 1.5px #D7CCC8;
+  border: 2px solid var(--color-white);
+  box-shadow: 0 0 0 1.5px var(--color-brown-200);
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
   padding: 0;
 }
 .filter-color-btn:hover { transform: scale(1.15); }
-.filter-color-btn--active { box-shadow: 0 0 0 2.5px #C9A227; transform: scale(1.1); }
+.filter-color-btn--active { box-shadow: 0 0 0 2.5px var(--color-gold-500); transform: scale(1.1); }
 
 /* Tamanhos */
 .filter-sizes { display: flex; flex-wrap: wrap; gap: 8px; }
 .filter-size-btn {
   width: 40px;
   height: 36px;
-  border: 1.5px solid #EDE4D5;
+  border: 1.5px solid var(--color-cream-200);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--color-white);
   font-size: 0.82rem;
   font-weight: 600;
-  color: #5D4037;
+  color: var(--color-brown-700);
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s, color 0.2s;
 }
-.filter-size-btn:hover { border-color: #C9A227; color: #3E2723; }
-.filter-size-btn--active { background: #3E2723; border-color: #3E2723; color: #ffffff; }
+.filter-size-btn:hover { border-color: var(--color-gold-500); color: var(--color-brown-900); }
+.filter-size-btn--active { background: var(--color-brown-900); border-color: var(--color-brown-900); color: var(--color-white); }
 
 /* Overlay mobile */
 .sidebar-overlay {

@@ -5,7 +5,7 @@
 .description-section h2 {
   font-size: 1.85rem;
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   margin-bottom: 24px;
 }
 
@@ -35,7 +35,7 @@
   margin-top: 20px;
   background: none;
   border: none;
-  color: #C9A227;
+  color: var(--color-gold-500);
   font-weight: 700;
   font-size: 1.02rem;
   cursor: pointer;
@@ -44,7 +44,7 @@
 }
 
 .read-more-btn:hover {
-  color: #3E2723;
+  color: var(--color-brown-900);
 }
 
 /* Responsivo */

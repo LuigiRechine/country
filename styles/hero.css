@@ -40,8 +40,8 @@
 
 .hero-badge {
   display: inline-block;
-  background: #C9A227;
-  color: #3E2723;
+  background: var(--color-gold-500);
+  color: var(--color-brown-900);
   font-weight: 700;
   padding: 8px 26px;
   border-radius: 30px;
@@ -51,10 +51,10 @@
 }
 
 .hero-title {
-  font-family: 'Georgia', 'Playfair Display', serif;
+  font-family: var(--font-heading);
   font-size: clamp(3.2rem, 7vw, 5.5rem);
   font-weight: 800;
-  color: #EFEBE9;
+  color: var(--color-brown-100);
   text-shadow: 0 6px 25px rgba(0, 0, 0, 0.9);
   letter-spacing: -2.5px;
   line-height: 1.05;
@@ -63,7 +63,7 @@
 
 .hero-subtitle {
   font-size: clamp(1.25rem, 3vw, 1.7rem);
-  color: #D7CCC8;
+  color: var(--color-brown-200);
   max-width: 580px;
   line-height: 1.45;
   margin-bottom: 2.5rem;
@@ -77,9 +77,9 @@
   font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #3E2723;
-  background: #C9A227;
-  border: 3px solid #C9A227;
+  color: var(--color-brown-900);
+  background: var(--color-gold-500);
+  border: 3px solid var(--color-gold-500);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.4s ease;
@@ -89,15 +89,15 @@
 }
 
 .hero-button:hover {
-  background: #EFEBE9;
-  border-color: #EFEBE9;
+  background: var(--color-brown-100);
+  border-color: var(--color-brown-100);
   transform: translateY(-5px) scale(1.03);
 }
 
 /* Benefícios */
 .hero-benefits {
   margin-top: 2rem;
-  color: #D7CCC8;
+  color: var(--color-brown-200);
   font-size: 0.9rem;
   display: flex;
   align-items: center;

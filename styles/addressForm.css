@@ -2,8 +2,8 @@
 .edit-btn {
   margin-top: 20px;
   padding: 12px 28px;
-  background: #C9A227;
-  color: #3E2723; /* Força o texto marrom sobre o dourado */
+  background: var(--color-gold-500);
+  color: var(--color-brown-900); /* Força o texto marrom sobre o dourado */
   border: none;
   border-radius: 10px;
   font-weight: 700;
@@ -19,21 +19,21 @@
 .form-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .ghost-btn {
   padding: 10px 18px;
-  border: 1.5px solid #3E2723;
+  border: 1.5px solid var(--color-brown-900);
   border-radius: 10px;
   background: transparent;
-  color: #3E2723;
+  color: var(--color-brown-900);
   font-weight: 600;
   cursor: pointer;
 }
 .ghost-btn:hover { background: #fdfbf7; }
-.ghost-btn--danger { border-color: #B91C1C; color: #B91C1C; }
+.ghost-btn--danger { border-color: var(--color-danger); color: var(--color-danger); }
 .badge-default {
   margin-left: 10px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: #C9A227;
-  color: #3E2723;
+  background: var(--color-gold-500);
+  color: var(--color-brown-900);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -43,14 +43,14 @@
 .cep-row input { flex: 1; min-width: 0; }
 .cep-btn { white-space: nowrap; padding: 10px 14px; }
 .cep-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.cep-status { min-height: 1.3em; margin-top: 6px; font-size: 0.88rem; color: #5D4037; }
+.cep-status { min-height: 1.3em; margin-top: 6px; font-size: 0.88rem; color: var(--color-brown-700); }
 .cep-status:empty { min-height: 0; margin: 0; }
-.cep-status--loading { color: #8d6e5a; }
-.cep-status--found { color: #166534; }
-.cep-status--partial { color: #92400E; }
-.cep-status--error { color: #B91C1C; }
+.cep-status--loading { color: var(--color-brown-500); }
+.cep-status--found { color: var(--color-success-strong); }
+.cep-status--partial { color: var(--color-warning); }
+.cep-status--error { color: var(--color-danger); }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .form-two-cols { grid-template-columns: 1fr; }
 }
 

@@ -1,30 +1,116 @@
 @import "tailwindcss";
 
+/*
+ * Variáveis de design da Estação Country: a única fonte de cores, fontes, tamanhos de texto,
+ * espaços, cantos e sombras. Regras de uso em .claude/skills/frontend/SKILL.md.
+ * A paleta reúne os valores que o site já usava (2026-12-18); nada foi recolorido.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Paleta: marrom-café */
+  --color-brown-950: #1a1108;
+  --color-brown-900: #3e2723;
+  --color-brown-850: #2c1f14;
+  --color-brown-800: #4a3728;
+  --color-brown-700: #5d4037;
+  --color-brown-500: #8d6e5a;
+  --color-brown-400: #a1887f;
+  --color-brown-200: #d7ccc8;
+  --color-brown-100: #efebe9;
+  --color-leather: #8b4513;
+
+  /* Paleta: dourado */
+  --color-gold-700: #a07818;
+  --color-gold-500: #c9a227;
+  --color-gold-400: #d4a017;
+  --color-gold-300: #e8b923;
+  --color-gold-50: #fff8e1;
+
+  /* Paleta: creme */
+  --color-cream-400: #d4c9b8;
+  --color-cream-300: #e5d9c0;
+  --color-cream-200: #ede4d5;
+  --color-cream-50: #f8f5f0;
+  --color-white: #ffffff;
+  --color-ink: #171717;
+
+  /* Estados */
+  --color-success: #15803d;
+  --color-success-strong: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #86efac;
+  --color-danger: #b91c1c;
+  --color-danger-strong: #991b1b;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fca5a5;
+  --color-warning: #92400e;
+  --color-warning-bg: #fefce8;
+  --color-whatsapp: #25d366;
+
+  /* Semânticas: use estas em código novo */
+  --color-text: var(--color-brown-900);
+  --color-text-muted: var(--color-brown-500);
+  --color-heading: var(--color-brown-900);
+  --color-surface: var(--color-white);
+  --color-surface-alt: var(--color-cream-50);
+  --color-surface-strong: var(--color-brown-900);
+  --color-on-strong: var(--color-cream-200);
+  --color-border: var(--color-brown-200);
+  --color-border-strong: var(--color-brown-400);
+  --color-accent: var(--color-gold-500);
+  --color-accent-hover: var(--color-gold-700);
+  --color-on-accent: var(--color-brown-900);
+  --color-focus: var(--color-gold-500);
+
+  /* Tipografia */
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-heading: Georgia, serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+
+  /* Espaços, cantos e sombras */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+  --shadow-sm: 0 1px 3px color-mix(in srgb, var(--color-brown-900) 8%, transparent);
+  --shadow-md: 0 4px 12px color-mix(in srgb, var(--color-brown-900) 10%, transparent);
+  --shadow-lg: 0 10px 30px color-mix(in srgb, var(--color-brown-900) 18%, transparent);
+
+  /* Tamanhos de tela (referência; media queries não aceitam variáveis):
+     480px, 640px, 768px, 900px, 1024px, 1280px. */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--color-surface);
+  --color-foreground: var(--color-text);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-heading);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-body);
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

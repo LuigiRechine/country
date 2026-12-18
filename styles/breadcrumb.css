@@ -18,17 +18,17 @@
 }
 .breadcrumb-link {
   font-size: 0.875rem;
-  color: #5D4037;
+  color: var(--color-brown-700);
   text-decoration: none;
   transition: color 0.2s ease;
 }
-.breadcrumb-link:hover { color: #C9A227; }
+.breadcrumb-link:hover { color: var(--color-gold-500); }
 .breadcrumb-sep {
   font-size: 0.875rem;
-  color: #A1887F;
+  color: var(--color-brown-400);
 }
 .breadcrumb-current {
   font-size: 0.875rem;
-  color: #3E2723;
+  color: var(--color-brown-900);
   font-weight: 600;
 }

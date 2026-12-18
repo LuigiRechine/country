@@ -2,7 +2,7 @@
 
 /* ─── Seção ─────────────────────────────────────────────── */
 .categories-section {
-  background: #EFEBE9;
+  background: var(--color-brown-100);
   padding: 72px 40px 80px;
 }
 
@@ -19,15 +19,15 @@
   display: block;
   width: 80px;
   height: 1px;
-  background: linear-gradient(to right, transparent, #C9A227);
+  background: linear-gradient(to right, transparent, var(--color-gold-500));
 }
 
 .categories-divider-line:last-child {
-  background: linear-gradient(to left, transparent, #C9A227);
+  background: linear-gradient(to left, transparent, var(--color-gold-500));
 }
 
 .categories-divider-icon {
-  color: #C9A227;
+  color: var(--color-gold-500);
   font-size: 1rem;
   line-height: 1;
 }
@@ -39,17 +39,17 @@
 }
 
 .categories-title {
-  font-family: 'Georgia', 'Playfair Display', serif;
+  font-family: var(--font-heading);
   font-size: clamp(2rem, 4vw, 2.8rem);
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   letter-spacing: -0.5px;
   margin: 0 0 12px;
 }
 
 .categories-subtitle {
   font-size: clamp(1rem, 2vw, 1.15rem);
-  color: #5D4037;
+  color: var(--color-brown-700);
   max-width: 520px;
   margin: 0 auto;
   line-height: 1.6;
@@ -91,11 +91,11 @@
 
   /* Gradiente dourado rotacionado — elemento signature da seção */
   background: conic-gradient(
-    #C9A227 0deg,
-    #E8B923 90deg,
-    #A07818 180deg,
-    #C9A227 270deg,
-    #E8B923 360deg
+    var(--color-gold-500) 0deg,
+    var(--color-gold-300) 90deg,
+    var(--color-gold-700) 180deg,
+    var(--color-gold-500) 270deg,
+    var(--color-gold-300) 360deg
   );
 
   box-shadow:
@@ -117,8 +117,8 @@
 }
 
 @keyframes ring-spin {
-  from { background: conic-gradient(#C9A227 0deg, #E8B923 90deg, #A07818 180deg, #C9A227 270deg, #E8B923 360deg); }
-  to   { background: conic-gradient(#E8B923 0deg, #C9A227 90deg, #E8B923 180deg, #A07818 270deg, #C9A227 360deg); }
+  from { background: conic-gradient(var(--color-gold-500) 0deg, var(--color-gold-300) 90deg, var(--color-gold-700) 180deg, var(--color-gold-500) 270deg, var(--color-gold-300) 360deg); }
+  to   { background: conic-gradient(var(--color-gold-300) 0deg, var(--color-gold-500) 90deg, var(--color-gold-300) 180deg, var(--color-gold-700) 270deg, var(--color-gold-500) 360deg); }
 }
 
 /* ─── Círculo da imagem ──────────────────────────────────── */
@@ -130,7 +130,7 @@
   position: relative;
 
   /* Borda branca/creme interna que separa a imagem do anel */
-  outline: 3px solid #EFEBE9;
+  outline: 3px solid var(--color-brown-100);
 }
 
 /* ─── Overlay no hover ───────────────────────────────────── */
@@ -156,10 +156,10 @@
 
 /* ─── Nome ───────────────────────────────────────────────── */
 .category-name {
-  font-family: 'Georgia', serif;
+  font-family: var(--font-heading);
   font-size: 1rem;
   font-weight: 700;
-  color: #3E2723;
+  color: var(--color-brown-900);
   letter-spacing: 1.5px;
   text-transform: uppercase;
   transition: color 0.3s ease;
@@ -172,13 +172,13 @@
   display: block;
   width: 0;
   height: 2px;
-  background: #C9A227;
+  background: var(--color-gold-500);
   margin: 4px auto 0;
   transition: width 0.3s ease;
 }
 
 .category-item:hover .category-name {
-  color: #C9A227;
+  color: var(--color-gold-500);
 }
 
 .category-item:hover .category-name::after {
@@ -204,7 +204,7 @@
 }
 
 /* Mobile */
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .categories-section {
     padding: 48px 16px 56px;
   }

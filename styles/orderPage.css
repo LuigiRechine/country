@@ -1,23 +1,23 @@
-.order-page { background: #f8f5f0; color: #3E2723; min-height: 80vh; padding: 100px 20px 80px; }
+.order-page { background: var(--color-cream-50); color: var(--color-brown-900); min-height: 80vh; padding: 100px 20px 80px; }
 .order-page-container { max-width: 820px; margin: 0 auto; }
 .order-page h1 { font-size: 2rem; margin: 8px 0 4px; }
-.order-meta { color: #8d6e5a; margin-bottom: 20px; }
-.order-banner { padding: 14px 18px; margin-bottom: 20px; border-radius: 12px; background: #FFF8E1; border: 1.5px solid #C9A227; line-height: 1.5; }
+.order-meta { color: var(--color-brown-500); margin-bottom: 20px; }
+.order-banner { padding: 14px 18px; margin-bottom: 20px; border-radius: 12px; background: var(--color-gold-50); border: 1.5px solid var(--color-gold-500); line-height: 1.5; }
 .order-statuses { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
-.order-statuses div { background: #fff; border: 1px solid #e5d9c0; border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
-.order-statuses span { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8d6e5a; }
-.order-cta { display: inline-block; margin-bottom: 24px; padding: 14px 26px; border-radius: 10px; background: #3E2723; color: #EFEBE9; font-weight: 700; }
-.order-cta:hover { background: #C9A227; color: #3E2723; }
-.order-section { background: #fff; border: 1px solid #e5d9c0; border-radius: 16px; padding: 24px 28px; margin-bottom: 18px; }
+.order-statuses div { background: var(--color-white); border: 1px solid var(--color-cream-300); border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
+.order-statuses span { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-brown-500); }
+.order-cta { display: inline-block; margin-bottom: 24px; padding: 14px 26px; border-radius: 10px; background: var(--color-brown-900); color: var(--color-brown-100); font-weight: 700; }
+.order-cta:hover { background: var(--color-gold-500); color: var(--color-brown-900); }
+.order-section { background: var(--color-white); border: 1px solid var(--color-cream-300); border-radius: 16px; padding: 24px 28px; margin-bottom: 18px; }
 .order-section h2 { font-size: 1.2rem; margin-bottom: 14px; }
-.order-section p { margin: 2px 0; color: #5D4037; }
+.order-section p { margin: 2px 0; color: var(--color-brown-700); }
 .order-line { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #f0e8d8; }
 .order-line:last-child { border-bottom: 0; }
-.order-line p { color: #8d6e5a; font-size: 0.9rem; }
+.order-line p { color: var(--color-brown-500); font-size: 0.9rem; }
 .order-line--total { font-weight: 700; font-size: 1.1rem; }
-.order-date { color: #8d6e5a; font-size: 0.85rem; white-space: nowrap; }
+.order-date { color: var(--color-brown-500); font-size: 0.85rem; white-space: nowrap; }
 
-.order-banner--shipping { background: #fff; border-style: dashed; }
+.order-banner--shipping { background: var(--color-white); border-style: dashed; }
 
 /* Pagamento online (Pix e cartão) */
 .order-payment .order-payment-amount { margin-bottom: 12px; }
@@ -25,11 +25,11 @@
 .order-payment .order-cta:disabled { opacity: 0.6; cursor: progress; }
 .order-payment-pix, .order-payment-card { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .order-payment-card { align-items: stretch; }
-.order-payment-qr { width: 220px; height: 220px; max-width: 100%; border: 1px solid #e5d9c0; border-radius: 12px; background: #fff; }
-.order-payment-copy { display: flex; flex-direction: column; gap: 6px; width: 100%; font-weight: 600; color: #3E2723; }
+.order-payment-qr { width: 220px; height: 220px; max-width: 100%; border: 1px solid var(--color-cream-300); border-radius: 12px; background: var(--color-white); }
+.order-payment-copy { display: flex; flex-direction: column; gap: 6px; width: 100%; font-weight: 600; color: var(--color-brown-900); }
 .order-payment-copy textarea { width: 100%; font-family: monospace; font-size: 0.85rem; padding: 10px; border: 1px solid #d7c7a8; border-radius: 8px; resize: none; word-break: break-all; }
-.order-payment-note { font-size: 0.9rem; color: #8d6e5a !important; }
-.order-payment-status { padding: 10px 14px; border-radius: 10px; background: #FFF8E1; border: 1px solid #C9A227; margin-bottom: 12px !important; }
+.order-payment-note { font-size: 0.9rem; color: var(--color-brown-500) !important; }
+.order-payment-status { padding: 10px 14px; border-radius: 10px; background: var(--color-gold-50); border: 1px solid var(--color-gold-500); margin-bottom: 12px !important; }
 .order-payment-status--rejected, .order-payment-status--cancelled { background: #FDECEA; border-color: #C62828; }
 .order-payment-error { padding: 10px 14px; border-radius: 10px; background: #FDECEA; border: 1px solid #C62828; color: #8E1C1C !important; margin-bottom: 12px !important; }
 .order-payment-alt { margin-top: 8px; font-size: 0.9rem; }

@@ -10,7 +10,10 @@ const walk = (dir: string): string[] =>
     return statSync(path).isDirectory() ? walk(path) : [path];
   });
 
-const files = ['app', 'components', 'lib', 'context', 'data'].flatMap(walk).filter((f) => /\.tsx?$/.test(f));
+// O painel da loja (só para o lojista) fica de fora: ele cita o Mercado Pago de propósito,
+// porque o reembolso é feito lá. As regras abaixo valem para o que o CLIENTE vê.
+const ADMIN_ONLY = /[\\/](painel|admin)[\\/]|admin-orders\.ts$|admin-order-service\.ts$/;
+const files = ['app', 'components', 'lib', 'context', 'data'].flatMap(walk).filter((f) => /\.tsx?$/.test(f) && !ADMIN_ONLY.test(f));
 const source = files.map((f) => readFileSync(f, 'utf8')).join('\n');
 const visibleText = source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
 

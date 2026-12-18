@@ -14,7 +14,8 @@ export default function Hero() {
         src="/hero.jpg"
         alt="Estação Country - Coleção 2026"
         fill
-        priority
+        preload
+        sizes="100vw"
         style={{ objectFit: 'cover', objectPosition: 'center' }}
         className="hero-bg-image"
       />

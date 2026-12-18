@@ -22,7 +22,7 @@
 }
 
 .rating {
-  color: #D4A017;
+  color: var(--color-gold-400);
   font-size: 1.1rem;
 }
 
@@ -40,7 +40,7 @@
 .current-price {
   font-size: 2.1rem;
   font-weight: bold;
-  color: #8B4513;
+  color: var(--color-leather);
 }
 
 .pix-price {
@@ -75,7 +75,7 @@
 }
 
 .color-dot.selected {
-  box-shadow: 0 0 0 4px #8B4513;
+  box-shadow: 0 0 0 4px var(--color-leather);
 }
 
 .size-options {
@@ -96,8 +96,8 @@
 
 .size-btn.selected,
 .size-btn:hover {
-  border-color: #8B4513;
-  background: #8B4513;
+  border-color: var(--color-leather);
+  background: var(--color-leather);
   color: white;
 }
 
@@ -231,7 +231,7 @@
 .product-info .breadcrumb a:hover { text-decoration: underline; }
 .option-label { font-weight: 600; margin-bottom: 8px; display: block; color: black; }
 .buy-feedback p { margin: 0; font-weight: 600; }
-.buy-feedback-error { color: #B91C1C; }
+.buy-feedback-error { color: var(--color-danger); }
 .buy-feedback-ok { color: #2E7D32; }
 .buy-feedback a { text-decoration: underline; }
 .cep-result { color: #333; margin: 0 0 8px; }
