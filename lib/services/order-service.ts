@@ -2,6 +2,8 @@ import { createHash, randomInt } from 'node:crypto';
 import { prisma } from '@/lib/db/client';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { AppError } from '@/lib/errors';
+import { onlinePaymentEnabled } from '@/lib/payments';
+import { enqueueOrderNotice } from '@/lib/services/notification-service';
 import { COMMERCE } from '@/config/commerce';
 import { orderTotals } from '@/lib/pricing';
 import { remainingForFreeShipping } from '@/lib/shipping';
@@ -181,6 +183,12 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
   }
   const shippingStatus = { free: 'FREE', paid: 'PAID', pending: 'PENDING_QUOTE' }[quote.shipping.quote.status] as 'FREE' | 'PAID' | 'PENDING_QUOTE';
 
+  // Prazo só quando dá para pagar pelo site agora. Frete a calcular ou pagamento combinado pelo
+  // WhatsApp dependem da loja, então não vencem sozinhos.
+  const paymentDueAt = shippingStatus !== 'PENDING_QUOTE' && onlinePaymentEnabled()
+    ? new Date(Date.now() + COMMERCE.paymentDeadlineHours * 60 * 60_000)
+    : null;
+
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const order = await prisma.$transaction(async (tx) => {
@@ -199,6 +207,7 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
             totalCents: quote.totalCents,
             paymentMethod: input.paymentMethod,
             installments: quote.installments,
+            paymentDueAt,
             customerName: user.name,
             customerEmail: user.email,
             customerPhone: user.phone,
@@ -242,6 +251,7 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
             quantity: l.quantity, orderId: created.id, note: `Pedido ${created.code} registrado no site.`,
           })),
         });
+        await enqueueOrderNotice(tx, created.id, 'ORDER_RECEIVED');
         return created;
       });
       return { order, duplicate: false as const };

@@ -114,20 +114,6 @@
   margin-bottom: 10px;
 }
 
-.pc-rating {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.pc-stars { color: var(--color-gold-500); font-size: 1rem; }
-.pc-rating-num {
-  font-size: 0.85rem;
-  color: var(--color-brown-700);
-  font-weight: 600;
-}
-
 .pc-preco-wrap {
   display: flex;
   align-items: baseline;

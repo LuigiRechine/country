@@ -1,3 +1,5 @@
+import { reportError } from '@/lib/monitoring';
+import { sendNoticesAfterResponse } from '@/lib/services/maintenance-service';
 import { handleMercadoPagoNotification, notificationFingerprint } from '@/lib/services/online-payment-service';
 
 export const dynamic = 'force-dynamic';
@@ -19,10 +21,11 @@ export async function POST(request: Request) {
       queryDataId: url.searchParams.get('data.id'),
     });
   } catch (error) {
-    console.error(`[webhook mp ${notificationFingerprint(rawBody)}] erro ao processar`, error instanceof Error ? error.message : 'erro');
+    await reportError(`webhook mp ${notificationFingerprint(rawBody)}`, error);
     // 500: o gateway reenvia; o evento que falhou pode ser reprocessado.
     return new Response(null, { status: 500, headers: { 'Cache-Control': 'no-store' } });
   }
   if (outcome.httpStatus >= 400) console.warn(`[webhook mp ${notificationFingerprint(rawBody)}] ${outcome.httpStatus} ${outcome.result}`);
+  if (outcome.result === 'applied') sendNoticesAfterResponse();
   return Response.json({ received: outcome.httpStatus < 300, result: outcome.result }, { status: outcome.httpStatus, headers: { 'Cache-Control': 'no-store' } });
 }

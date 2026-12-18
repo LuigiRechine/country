@@ -7,6 +7,7 @@ import { isAccountTab } from '@/components/account/tabs';
 import { requireUser } from '@/lib/auth/dal';
 import { listAddresses } from '@/lib/services/account-service';
 import { listOrdersForUser } from '@/lib/services/order-service';
+import { whatsappNoticesEnabled } from '@/lib/notifications';
 import { formatBRL } from '@/lib/money';
 import { formatDateTime } from '@/lib/format';
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from '@/lib/order-status';
@@ -27,7 +28,8 @@ export default async function MinhaContaPage({ searchParams }: { searchParams: P
           <h1>Minha Conta</h1>
           <AccountView
             initialTab={isAccountTab(aba) ? aba : 'perfil'}
-            user={{ name: user.name, email: user.email, phone: user.phone }}
+            user={{ name: user.name, email: user.email, phone: user.phone, whatsappOptIn: user.whatsappOptIn }}
+            whatsappNotices={whatsappNoticesEnabled()}
             addresses={addresses.map((a) => ({
               id: a.id, label: a.label, recipient: a.recipient, cep: a.cep, street: a.street, number: a.number,
               complement: a.complement, district: a.district, city: a.city, state: a.state, isDefault: a.isDefault,

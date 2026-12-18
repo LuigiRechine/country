@@ -28,6 +28,7 @@ export async function registerUser(input: RegisterInput, ip = 'unknown') {
         name: input.name,
         email: input.email,
         phone: input.phone,
+        ...(input.whatsappOptIn ? { whatsappOptIn: true, whatsappOptInAt: new Date() } : {}),
         passwordHash: await hashPassword(input.password),
       },
       select: { id: true, name: true, email: true },

@@ -171,3 +171,7 @@
   border-color: var(--color-success-border);
   color: var(--color-success-strong);
 }
+
+/* Autorização para avisos por WhatsApp */
+.optin-field label { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; line-height: 1.45; cursor: pointer; }
+.optin-field input[type='checkbox'] { width: 20px; height: 20px; margin: 0; flex-shrink: 0; }

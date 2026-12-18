@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import '@/styles/Footer.css';
-import { STORE } from '@/config/store';
+import { addressLines, STORE } from '@/config/store';
 import { COMMERCE } from '@/config/commerce';
 import { whatsappUrl } from '@/lib/whatsapp';
 import Image from "next/image";
@@ -188,6 +188,9 @@ export default function Footer() {
         <div className="footer-bottom">
           <p className="footer-copy">
             © {ano} Estação Country. Todos os direitos reservados.
+            {/* Identificação exigida no comércio eletrônico (Decreto nº 7.962/2013). */}
+            <span className="footer-legal">{STORE.legal.name} · CNPJ {STORE.legal.cnpj}</span>
+            <span className="footer-legal">{addressLines().join(' · ')}</span>
           </p>
 
           {/* Formas de pagamento aceitas */}

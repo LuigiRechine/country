@@ -4,10 +4,13 @@ import type { AddressInput } from '@/lib/validation/address';
 
 export const MAX_ADDRESSES = 10;
 
-export async function updateProfile(userId: string, data: { name: string; phone: string | null }) {
+export async function updateProfile(userId: string, { whatsappOptIn, ...data }: { name?: string; phone: string | null; whatsappOptIn?: boolean }) {
+  const current = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { whatsappOptIn: true } });
+  // Sem telefone não há autorização; sem a opção na tela, vale a escolha atual.
+  const optIn = data.phone !== null && (whatsappOptIn ?? current.whatsappOptIn);
   return prisma.user.update({
     where: { id: userId },
-    data,
+    data: { ...data, whatsappOptIn: optIn, ...(optIn === current.whatsappOptIn ? {} : { whatsappOptInAt: optIn ? new Date() : null }) },
     select: { id: true, name: true, email: true, phone: true },
   });
 }

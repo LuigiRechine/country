@@ -16,6 +16,18 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 }
 
 const PROVIDER_LABEL: Record<string, string> = { MERCADO_PAGO: 'Mercado Pago', MANUAL: 'Registro manual' };
+const NOTICE_EVENT_LABEL: Record<string, string> = {
+  ORDER_RECEIVED: 'Pedido recebido', PAYMENT_APPROVED: 'Pagamento aprovado', ORDER_EXPIRED: 'Prazo vencido',
+  ORDER_CANCELLED: 'Cancelamento', ORDER_SHIPPED: 'Pedido enviado', STORE_ORDER_PAID: 'Venda paga (para a loja)',
+};
+
+function noticeStatusLabel(n: { status: string; lastError: string | null; sentAt: Date | null }) {
+  if (n.status === 'SENT') return `enviado em ${n.sentAt ? formatDateTime(n.sentAt) : '—'}`;
+  if (n.status === 'PENDING') return n.lastError ? `nova tentativa em breve (${n.lastError})` : 'na fila';
+  if (n.status === 'FAILED') return `não enviado (${n.lastError ?? 'erro'})`;
+  return n.lastError === 'NOT_CONFIGURED' ? 'não enviado: canal ainda não configurado' : 'não enviado: deixou de ser necessário';
+}
+
 const ALERTS = new Set<string>(ALERT_EVENT_TYPES);
 
 function shippingText(o: { shippingStatus: string; shippingCents: number | null; shippingService: string | null; shippingDaysMax: number | null }) {
@@ -46,7 +58,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ cod
       <div className="admin-page-head admin-order-head">
         <div>
           <h1 className="admin-title">Pedido {order.code}</h1>
-          <p className="admin-subtitle">Feito em {formatDateTime(order.createdAt)}</p>
+          <p className="admin-subtitle">Feito em {formatDateTime(order.createdAt)}{order.status === 'AWAITING_PAYMENT' && order.paymentDueAt ? ` · prazo para pagar: ${formatDateTime(order.paymentDueAt)}` : ''}</p>
         </div>
         <div className="admin-order-head__badges">
           <OrderStatusBadge status={order.status} />
@@ -163,6 +175,20 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ cod
             <p className="admin-table__strong">{order.customerName}</p>
             <p><a href={`mailto:${order.customerEmail}`}>{order.customerEmail}</a></p>
             {order.customerPhone && <p>{formatPhone(order.customerPhone)}</p>}
+          </section>
+
+          <section className="admin-panel" aria-labelledby="avisos-titulo">
+            <h2 id="avisos-titulo" className="admin-panel__title">Avisos enviados</h2>
+            {order.notifications.length === 0 ? <p className="admin-table__muted">Nenhum aviso para este pedido.</p> : (
+              <ul className="admin-list">
+                {order.notifications.map((n) => (
+                  <li key={n.id}>
+                    {NOTICE_EVENT_LABEL[n.event] ?? n.event} ({n.channel === 'EMAIL' ? 'e-mail' : 'WhatsApp'}):{' '}
+                    <span className="admin-table__muted">{noticeStatusLabel(n)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           <section className="admin-panel" aria-labelledby="entrega-titulo">

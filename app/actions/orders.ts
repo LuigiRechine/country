@@ -6,6 +6,8 @@ import { createOrderSchema } from '@/lib/validation/order';
 import { createOrder, quoteOrder, type OrderQuote } from '@/lib/services/order-service';
 import { prisma } from '@/lib/db/client';
 import { quoteOrderSchema } from '@/lib/validation/order';
+import { maintainAfterResponse } from '@/lib/services/maintenance-service';
+import { reportError } from '@/lib/monitoring';
 
 export type CreateOrderResult =
   | { ok: true; code: string; duplicate: boolean }
@@ -19,10 +21,11 @@ export async function createOrderAction(input: unknown): Promise<CreateOrderResu
   if (!parsed.success) return { ok: false, code: 'INVALID_REQUEST', error: parsed.error.issues[0]?.message ?? 'Dados do pedido inválidos.' };
   try {
     const { order, duplicate } = await createOrder(user.id, parsed.data);
+    maintainAfterResponse();
     return { ok: true, code: order.code, duplicate };
   } catch (error) {
     if (isAppError(error)) return { ok: false, code: error.code, error: error.message, details: error.details };
-    console.error('[orders] erro ao criar pedido', error);
+    await reportError('criar pedido', error);
     return { ok: false, code: 'INTERNAL_ERROR', error: 'Não foi possível registrar o pedido. Tente novamente.' };
   }
 }
@@ -52,7 +55,7 @@ export async function quoteOrderAction(input: unknown): Promise<QuoteOrderResult
     return { ok: true, quote };
   } catch (error) {
     if (isAppError(error)) return { ok: false, code: error.code, error: error.message, details: error.details };
-    console.error('[orders] erro ao calcular valores', error);
+    await reportError('calcular valores', error);
     return { ok: false, code: 'INTERNAL_ERROR', error: 'Não foi possível calcular os valores agora.' };
   }
 }

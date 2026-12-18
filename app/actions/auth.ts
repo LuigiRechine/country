@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { isAppError } from '@/lib/errors';
 import { formToObject, withoutSecrets, type FormState } from '@/lib/forms';
 import { fieldErrors } from '@/lib/validation/common';
-import { loginSchema, registerSchema } from '@/lib/validation/auth';
+import { loginSchema, readWhatsAppOptIn, registerSchema } from '@/lib/validation/auth';
 import { authenticateUser, registerUser } from '@/lib/services/auth-service';
 import { createSession, destroySession } from '@/lib/auth/session-store';
 import { clearSessionCookie, readSessionToken, setSessionCookie } from '@/lib/auth/cookies';
@@ -18,7 +18,7 @@ async function startSession(userId: string) {
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = formToObject(formData);
-  const parsed = registerSchema.safeParse(raw);
+  const parsed = registerSchema.safeParse({ ...raw, whatsappOptIn: readWhatsAppOptIn(raw) });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values: withoutSecrets(raw) };
 
   let userId: string;

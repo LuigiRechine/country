@@ -9,6 +9,9 @@ import {
 import { canTransition } from '@/lib/order-status';
 import { findOrderByRef, orderInclude, type OrderWithDetails } from '@/lib/services/order-service';
 import { getErpAdapter } from '@/lib/erp';
+import { lockOrder } from '@/lib/db/locks';
+import { cancelOrderTx } from '@/lib/services/order-cancellation';
+import { enqueueOrderNotice } from '@/lib/services/notification-service';
 
 /** Reenvio só é permitido para pedidos que realmente ficaram parados em QUEUED. */
 const STALE_QUEUE_MS = 5 * 60_000;
@@ -164,17 +167,8 @@ export async function cancelOrder(ref: string, reason: string): Promise<ErpOutco
     if (!canTransition(order.status, 'CANCELLED')) {
       throw new AppError('CANCELLATION_NOT_ALLOWED', 'Este pedido não pode mais ser cancelado.', 409, summary(order));
     }
-    await prisma.$transaction(async (tx) => {
-      await tx.order.update({ where: { id: order.id }, data: { status: 'CANCELLED', cancelledAt: new Date(), cancelReason: reason } });
-      await tx.orderEvent.create({ data: { orderId: order.id, source: 'SITE', type: 'ORDER_CANCELLED', description: `Pedido cancelado: ${reason}`, fromStatus: order.status, toStatus: 'CANCELLED' } });
-      // Registro informativo; o estoque oficial continua sendo o do ERP.
-      await tx.stockMovement.createMany({
-        data: order.items.filter((i) => i.variantId).map((i) => ({
-          variantId: i.variantId!, kind: 'SITE_ORDER_CANCELLED' as const, source: 'SITE' as const, quantity: i.quantity, orderId: order.id,
-          note: `Pedido ${order.code} cancelado no site.`,
-        })),
-      });
-    });
+    const result = await prisma.$transaction((tx) => cancelOrderTx(tx, order.id, { reason, source: 'SITE', eventType: 'ORDER_CANCELLED', description: `Pedido cancelado: ${reason}` }));
+    if (result === 'refused') throw new AppError('CANCELLATION_NOT_ALLOWED', 'Este pedido não pode mais ser cancelado.', 409, summary(await mustFindOrder(order.id)));
   }
   const fresh = await mustFindOrder(order.id);
   if (!fresh.erpOrderId) return { ok: true, order: summary(fresh), erp: { ...base, result: 'skipped', message: 'O pedido não estava no ERP; cancelamento apenas no site.' } };
@@ -247,17 +241,23 @@ export async function applyInboundEvent(event: ErpInboundEvent): Promise<Inbound
   }
 
   const target = event.type === 'order.cancelled' ? ('CANCELLED' as const) : event.status;
-  if (!canTransition(order.status, target)) {
-    await log('REJECTED', `Transição inválida ${order.status} → ${target}.`, order.id);
-    return finish(`INVALID_TRANSITION:${order.status}->${target}`);
-  }
-  await prisma.$transaction(async (tx) => {
+  const invalid = await prisma.$transaction(async (tx) => {
+    await lockOrder(tx, order.id);
+    const current = await tx.order.findUniqueOrThrow({ where: { id: order.id }, select: { status: true } });
+    if (!canTransition(current.status, target)) return { refused: current.status };
     await tx.order.update({
       where: { id: order.id },
       data: { status: target, erpSyncedAt: new Date(), ...(target === 'CANCELLED' ? { cancelledAt: new Date(), cancelReason: ('reason' in event && event.reason) || 'Cancelado pelo ERP' } : {}) },
     });
-    await tx.orderEvent.create({ data: { orderId: order.id, source: 'ERP', type: 'ERP_STATUS', description: ('note' in event && event.note) || `ERP informou: ${target}.`, fromStatus: order.status, toStatus: target } });
+    await tx.orderEvent.create({ data: { orderId: order.id, source: 'ERP', type: 'ERP_STATUS', description: ('note' in event && event.note) || `ERP informou: ${target}.`, fromStatus: current.status, toStatus: target } });
+    if (target === 'CANCELLED') await enqueueOrderNotice(tx, order.id, 'ORDER_CANCELLED');
+    if (target === 'SHIPPED') await enqueueOrderNotice(tx, order.id, 'ORDER_SHIPPED');
+    return null;
   });
+  if (invalid) {
+    await log('REJECTED', `Transição inválida ${invalid.refused} → ${target}.`, order.id);
+    return finish(`INVALID_TRANSITION:${invalid.refused}->${target}`);
+  }
   await log('SUCCESS', `Status atualizado pelo ERP: ${target}.`, order.id);
   return finish(null);
 }

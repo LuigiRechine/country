@@ -20,7 +20,6 @@ export interface Product {
   genero: ProductGender;       // ← novo
   preco: number;
   precoAntigo?: number;
-  avaliacao: number;
   imagens: string[];           // ← era `imagem: string`
   cores: string[];
   tamanhos: string[];          // ← novo (ex: ['37', '38', '39'] ou ['P', 'M', 'G'])

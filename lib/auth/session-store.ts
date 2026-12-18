@@ -21,13 +21,14 @@ export interface SessionUser {
   name: string;
   email: string;
   phone: string | null;
+  whatsappOptIn: boolean;
   role: 'CUSTOMER' | 'ADMIN';
 }
 
 export async function findSessionUser(token: string): Promise<SessionUser | null> {
   const session = await prisma.session.findUnique({
     where: { tokenHash: sha256(token) },
-    select: { id: true, expiresAt: true, user: { select: { id: true, name: true, email: true, phone: true, role: true } } },
+    select: { id: true, expiresAt: true, user: { select: { id: true, name: true, email: true, phone: true, whatsappOptIn: true, role: true } } },
   });
   if (!session) return null;
   if (session.expiresAt.getTime() <= Date.now()) {

@@ -11,6 +11,9 @@ export interface ThrottleRule {
 export const LOGIN_BY_EMAIL: ThrottleRule = { max: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000 };
 export const LOGIN_BY_IP: ThrottleRule = { max: 30, windowMs: 15 * 60_000, lockMs: 15 * 60_000 };
 export const REGISTER_BY_IP: ThrottleRule = { max: 10, windowMs: 60 * 60_000, lockMs: 60 * 60_000 };
+/** Pedidos de redefinição de senha (evita encher a caixa de alguém). */
+export const RESET_BY_EMAIL: ThrottleRule = { max: 3, windowMs: 60 * 60_000, lockMs: 60 * 60_000 };
+export const RESET_BY_IP: ThrottleRule = { max: 10, windowMs: 60 * 60_000, lockMs: 60 * 60_000 };
 /** Consultas de CEP por IP (o serviço externo pode bloquear uso massivo). */
 export const CEP_BY_IP: ThrottleRule = { max: 60, windowMs: 10 * 60_000, lockMs: 5 * 60_000 };
 

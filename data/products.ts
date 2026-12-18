@@ -11,7 +11,6 @@ export const products: Product[] = [
     genero: 'Masculino',
     preco: 549.90,
     precoAntigo: 619.90,
-    avaliacao: 4.9,
     imagens: ['/produtos/bota-texas.webp', '/produtos/bota-texas.webp', '/produtos/bota-texas.webp'],
     cores: ['#3B1F0A', '#000000', '#8B4513'],
     tamanhos: ['38', '39', '40', '41', '42', '43'],
@@ -26,7 +25,6 @@ export const products: Product[] = [
     genero: 'Unissex',
     preco: 319.90,
     precoAntigo: 359.90,
-    avaliacao: 4.8,
     imagens: ['/produtos/chapeu-stetson.jpg'],
     cores: ['#2C2C2C', '#704214', '#D2B48C'],
     tamanhos: ['P', 'M', 'G', 'GG'],
@@ -40,7 +38,6 @@ export const products: Product[] = [
     categoria: 'Camisas',
     genero: 'Masculino',
     preco: 199.90,
-    avaliacao: 4.7,
     imagens: ['/produtos/camisa-xadrez.webp'],
     cores: ['#8B0000', '#003366', '#006400'],
     tamanhos: ['P', 'M', 'G', 'GG', 'XGG'],
@@ -54,7 +51,6 @@ export const products: Product[] = [
     genero: 'Masculino',
     preco: 179.90,
     precoAntigo: 209.90,
-    avaliacao: 4.6,
     imagens: ['/produtos/masculino/cinto-rodeio.webp'],
     cores: ['#3B1F0A', '#000000'],
     tamanhos: ['38', '40', '42', '44', '46'],
@@ -69,7 +65,6 @@ export const products: Product[] = [
     genero: 'Feminino',
     preco: 389.90,
     precoAntigo: 429.90,
-    avaliacao: 4.9,
     imagens: ['/produtos/feminino/bota-texas-feminina.webp'],
     cores: ['#4E342E', '#000000', '#8B4513'],
     tamanhos: ['34', '35', '36', '37', '38', '39'],
@@ -84,7 +79,6 @@ export const products: Product[] = [
     genero: 'Masculino',
     preco: 279.90,
     precoAntigo: 319.90,
-    avaliacao: 4.8,
     imagens: [], // sem foto ainda (ex.: '/produtos/calca-jeans-masc.jpg')
     cores: ['#1e3a8a', '#334155'],
     tamanhos: ['38', '40', '42', '44', '46', '48'],
@@ -99,7 +93,6 @@ export const products: Product[] = [
     genero: 'Feminino',
     preco: 259.90,
     precoAntigo: 299.90,
-    avaliacao: 4.8,
     imagens: ['/produtos/feminino/chapeu-feminino.webp'],
     cores: ['#D2B48C', '#F5F5DC'],
     tamanhos: ['P', 'M', 'G'],
@@ -113,7 +106,6 @@ export const products: Product[] = [
     categoria: 'Camisas',          // ← era 'Feminino'
     genero: 'Feminino',
     preco: 169.90,
-    avaliacao: 4.7,
     imagens: ['/produtos/feminino/blusa-floral.webp'],
     cores: ['#8B0000', '#E8DABD', '#4B2E1A'],
     tamanhos: ['PP', 'P', 'M', 'G', 'GG'],
@@ -127,7 +119,6 @@ export const products: Product[] = [
     genero: 'Masculino',
     preco: 479.90,
     precoAntigo: 539.90,
-    avaliacao: 4.7,
     imagens: [], // sem foto ainda (ex.: '/produtos/bota-nobuck.jpg')
     cores: ['#8B6914', '#3B1F0A'],
     tamanhos: ['38', '39', '40', '41', '42', '43', '44'],
@@ -142,7 +133,6 @@ export const products: Product[] = [
     genero: 'Feminino',
     preco: 249.90,
     precoAntigo: 289.90,
-    avaliacao: 4.8,
     imagens: ['/produtos/feminino/calca-jeans-feminina.webp', '/produtos/calca-jeans.webp'],
     cores: ['#1E3A8A', '#2C2C2C', '#5C4033'],
     tamanhos: ['34', '36', '38', '40', '42', '44'],
@@ -156,7 +146,6 @@ export const products: Product[] = [
     categoria: 'Camisas',          // ← era 'Masculino'
     genero: 'Masculino',
     preco: 219.90,
-    avaliacao: 4.6,
     imagens: [], // sem foto ainda (ex.: '/produtos/camisa-bordada-masc.jpg')
     cores: ['#003366', '#000000', '#8B0000'],
     tamanhos: ['P', 'M', 'G', 'GG', 'XGG'],
@@ -170,7 +159,6 @@ export const products: Product[] = [
     genero: 'Masculino',
     preco: 349.90,
     precoAntigo: 399.90,
-    avaliacao: 4.9,
     imagens: ['/produtos/masculino/chapeu-felt.webp'],
     cores: ['#1A0A00', '#704214'],
     tamanhos: ['P', 'M', 'G', 'GG'],
@@ -185,7 +173,6 @@ export const products: Product[] = [
     genero: 'Feminino',
     preco: 129.90,
     precoAntigo: 159.90,
-    avaliacao: 4.5,
     imagens: [], // sem foto ainda (ex.: '/produtos/cinto-trancado-fem.jpg')
     cores: ['#3B1F0A', '#8B4513', '#D4A017'],
     tamanhos: ['36', '38', '40', '42'],
@@ -199,7 +186,6 @@ export const products: Product[] = [
     categoria: 'Botas',            // ← era 'Masculino'
     genero: 'Masculino',
     preco: 429.90,
-    avaliacao: 4.7,
     imagens: ['/produtos/masculino/bota-couro-masculina.jpg'],
     cores: ['#000000', '#3B1F0A'],
     tamanhos: ['39', '40', '41', '42', '43', '44'],
@@ -214,7 +200,6 @@ export const products: Product[] = [
     genero: 'Masculino',
     preco: 199.90,
     precoAntigo: 239.90,
-    avaliacao: 4.6,
     imagens: [], // sem foto ainda (ex.: '/produtos/calca-sarja-masc.jpg')
     cores: ['#556B2F', '#4A3728', '#8B6914'],
     tamanhos: ['38', '40', '42', '44', '46', '48'],
@@ -228,7 +213,6 @@ export const products: Product[] = [
     genero: 'Feminino',
     preco: 299.90,
     precoAntigo: 349.90,
-    avaliacao: 4.8,
     imagens: [], // sem foto ainda (ex.: '/produtos/bota-cano-curto-fem.jpg')
     cores: ['#4E342E', '#D2B48C'],
     tamanhos: ['34', '35', '36', '37', '38'],

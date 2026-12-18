@@ -10,12 +10,13 @@ import { ACCOUNT_TABS, type AccountTab } from '@/components/account/tabs';
 
 interface Props {
   initialTab: AccountTab;
-  user: { name: string; email: string; phone: string | null };
+  user: { name: string; email: string; phone: string | null; whatsappOptIn: boolean };
+  whatsappNotices: boolean;
   addresses: AddressDto[];
   orders: OrderSummaryDto[];
 }
 
-export default function AccountView({ initialTab, user, addresses, orders }: Props) {
+export default function AccountView({ initialTab, user, whatsappNotices, addresses, orders }: Props) {
   const [activeTab, setActiveTab] = useState<AccountTab>(initialTab);
 
   return (
@@ -29,7 +30,7 @@ export default function AccountView({ initialTab, user, addresses, orders }: Pro
       </div>
 
       <div className="account-content" role="tabpanel">
-        {activeTab === 'perfil' && <ProfileTab user={user} />}
+        {activeTab === 'perfil' && <ProfileTab user={user} whatsappNotices={whatsappNotices} />}
         {activeTab === 'pedidos' && <OrdersTab orders={orders} />}
         {activeTab === 'favoritos' && <FavoritesTab />}
         {activeTab === 'enderecos' && <AddressesTab addresses={addresses} userName={user.name} />}

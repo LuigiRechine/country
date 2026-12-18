@@ -1,6 +1,7 @@
 import { route, readJson, ok, fail, ERP_HTTP } from '@/lib/api/http';
 import { getErpAdapter } from '@/lib/erp';
 import { applyInboundEvent } from '@/lib/services/erp-sync-service';
+import { sendNoticesAfterResponse } from '@/lib/services/maintenance-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,5 +18,6 @@ export const POST = route('erp-inbound', async (request, { requestId }) => {
   }
   const results = [];
   for (const event of parsed.data) results.push(await applyInboundEvent(event));
+  sendNoticesAfterResponse();
   return ok({ results }, requestId);
 });

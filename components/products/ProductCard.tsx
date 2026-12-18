@@ -11,6 +11,7 @@ import { useCart } from '@/context/CartContext';
 import { formatBRL, toCents } from '@/lib/money';
 import { installmentsLabel } from '@/lib/pricing';
 import { mainImage } from '@/lib/product-image';
+import { productPath } from '@/lib/slug';
 import '@/styles/productCard.css';
 
 interface ProductCardProps {
@@ -31,9 +32,6 @@ export default function ProductCard({ product }: ProductCardProps) {
   const desconto = product.precoAntigo
     ? Math.round(((product.precoAntigo - product.preco) / product.precoAntigo) * 100)
     : null;
-
-  const estrelasCheias = Math.floor(product.avaliacao);
-  const estrelasVazias = 5 - estrelasCheias;
 
   function handleAddToCart(e: React.MouseEvent) {
     e.preventDefault();
@@ -67,13 +65,6 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="pc-info">
         <p className="pc-marca">{product.marca}</p>
         <h3 className="pc-nome">{product.nome}</h3>
-
-        <div className="pc-rating">
-          <span className="pc-stars" aria-label={`${product.avaliacao} de 5 estrelas`}>
-            {"★".repeat(estrelasCheias)}{"☆".repeat(estrelasVazias)}
-          </span>
-          <span className="pc-rating-num">{product.avaliacao}</span>
-        </div>
 
         <div className="pc-preco-wrap">
           <span className="pc-preco">
@@ -113,7 +104,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             </button>
           ))}
           {product.tamanhos.length > 4 && (
-            <Link href={`/produtos/${product.id}`} className="pc-tamanho-more">
+            <Link href={productPath(product)} className="pc-tamanho-more">
               +{product.tamanhos.length - 4}
             </Link>
           )}
@@ -131,7 +122,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               <><ShoppingCart size={16} strokeWidth={1.8} /> Adicionar</>
             )}
           </button>
-          <Link href={`/produtos/${product.id}`} className="pc-btn">
+          <Link href={productPath(product)} className="pc-btn">
             Ver
           </Link>
         </div>

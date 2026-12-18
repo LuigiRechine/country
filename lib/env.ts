@@ -45,6 +45,23 @@ const schema = z.object({
   MERCADOPAGO_API_BASE_URL: z.preprocess(blank, z.string().url().default('https://api.mercadopago.com')),
   /** Tempo máximo (ms) de cada chamada à API. */
   MERCADOPAGO_TIMEOUT_MS: z.preprocess(blank, z.coerce.number().int().min(1000).max(20000).default(10000)),
+
+  // ─── Avisos (e-mail pelo Resend, WhatsApp pela Cloud API da Meta; ver ADR-012) ─
+  /** Chave SECRETA do Resend. Sem ela (ou sem EMAIL_FROM) nenhum e-mail é enviado. */
+  RESEND_API_KEY: z.preprocess(blank, z.string().min(10).optional()),
+  /** Remetente de um domínio verificado no Resend, ex.: "Estação Country <pedidos@dominio.com.br>". */
+  EMAIL_FROM: z.preprocess(blank, z.string().regex(/^[^<>\r\n]*<?[^\s@<>]+@[^\s@<>]+>?$/).optional()),
+  /** Caixa da loja avisada quando uma venda é paga. Vazio: a loja não recebe esse aviso. */
+  STORE_NOTIFICATION_EMAIL: z.preprocess(blank, z.string().email().optional()),
+  /** Caixa técnica avisada quando o site tem um erro inesperado. */
+  ALERT_EMAIL: z.preprocess(blank, z.string().email().optional()),
+  /** Token SECRETO e id do número na WhatsApp Cloud API. Sem os dois, nada é enviado. */
+  WHATSAPP_ACCESS_TOKEN: z.preprocess(blank, z.string().min(20).optional()),
+  WHATSAPP_PHONE_NUMBER_ID: z.preprocess(blank, z.string().regex(/^\d{5,30}$/).optional()),
+  WHATSAPP_API_VERSION: z.preprocess(blank, z.string().regex(/^v\d{2}\.\d$/).default('v27.0')),
+
+  /** Segredo da rotina automática (/api/cron/manutencao). A Vercel o envia como Bearer. */
+  CRON_SECRET: z.preprocess(blank, z.string().min(32, 'mínimo de 32 caracteres').optional()),
 });
 
 export type AppEnv = z.infer<typeof schema>;

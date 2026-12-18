@@ -13,6 +13,7 @@ import { orderWhatsappUrl } from '@/lib/order-whatsapp';
 import { SHIPPING_PENDING_NOTICE } from '@/lib/shipping';
 import { buildPaymentPanel } from '@/lib/services/online-payment-service';
 import { paymentPublicKey } from '@/lib/payments';
+import { maintainAfterResponse } from '@/lib/services/maintenance-service';
 import OrderPayment from '@/components/payment/OrderPayment';
 import '@/styles/orderPage.css';
 
@@ -28,6 +29,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const order = await findOrderForUser(user.id, code);
   if (!order) notFound();
   const justCreated = (await searchParams).novo === '1';
+  const expired = order.status === 'AWAITING_PAYMENT' && order.paymentDueAt !== null && order.paymentDueAt <= new Date();
+  // Prazo vencido: o cancelamento é feito logo depois desta resposta (e pela rotina automática).
+  if (expired) maintainAfterResponse();
   const awaiting = order.status === 'AWAITING_PAYMENT' && order.paymentStatus !== 'APPROVED';
   const shippingPending = order.shippingStatus === 'PENDING_QUOTE';
   const panel = buildPaymentPanel(order);
@@ -47,7 +51,17 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
           {justCreated && awaiting && (
             <p className="order-banner" role="status">
-              Pedido registrado! Ele ainda <strong>não está pago</strong>. {panel.eligible ? 'Conclua o pagamento logo abaixo.' : 'Combine o pagamento com a loja pelo WhatsApp informando o código do pedido.'}
+              Pedido registrado! Ele ainda <strong>não está pago</strong>. {panel.eligible && order.paymentDueAt ? `Conclua o pagamento abaixo até ${formatDateTime(order.paymentDueAt)}.` : panel.eligible ? 'Conclua o pagamento logo abaixo.' : 'Combine o pagamento com a loja pelo WhatsApp informando o código do pedido.'}
+            </p>
+          )}
+
+          {!justCreated && panel.eligible && order.paymentDueAt && (
+            <p className="order-banner" role="note">Pague até <strong>{formatDateTime(order.paymentDueAt)}</strong>. Depois disso, o pedido é cancelado automaticamente.</p>
+          )}
+
+          {expired && (
+            <p className="order-banner" role="note">
+              <strong>O prazo de pagamento terminou</strong> e este pedido será cancelado. Se você já pagou, fale conosco pelo WhatsApp. Se ainda quiser os produtos, <Link href="/produtos" className="auth-link">faça um novo pedido</Link>.
             </p>
           )}
 
@@ -65,7 +79,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
           {payOnline && <OrderPayment code={order.code} initialPanel={panel} publicKey={paymentPublicKey()} />}
 
-          {awaiting && !panel.eligible && (
+          {awaiting && !panel.eligible && !expired && (
             <a className="order-cta" href={orderWhatsappUrl(order.code, formatBRL(order.totalCents), shippingPending)} target="_blank" rel="noopener noreferrer">
               Combinar pagamento pelo WhatsApp
             </a>

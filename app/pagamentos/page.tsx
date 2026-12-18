@@ -19,6 +19,7 @@ export default function Pagamentos() {
       {online ? (
         <>
           <p>O pagamento é feito na página do pedido, logo depois de registrá-lo. As condições de cada parcela aparecem na hora do pagamento.</p>
+          <p>O prazo para pagar é de {COMMERCE.paymentDeadlineHours} horas. Sem o pagamento, o pedido é cancelado automaticamente.</p>
           <p>Quando o frete ainda precisa ser calculado, a loja combina o pagamento com você pelo WhatsApp.</p>
         </>
       ) : (

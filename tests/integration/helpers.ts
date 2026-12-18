@@ -15,7 +15,7 @@ export async function resetEverythingAndSeed() {
 /** Limpa dados de clientes e pedidos, preservando o catálogo (e zerando os campos do ERP). */
 export async function resetTransactional() {
   await prisma.$executeRawUnsafe(
-    `TRUNCATE "User","Session","AuthThrottle","Address","Order","OrderItem","Payment","PaymentWebhookEvent","OrderEvent","StockMovement","ErpOperationLog","ErpInboundEvent" RESTART IDENTITY CASCADE`,
+    `TRUNCATE "User","Notification","PasswordResetToken","Session","AuthThrottle","Address","Order","OrderItem","Payment","PaymentWebhookEvent","OrderEvent","StockMovement","ErpOperationLog","ErpInboundEvent" RESTART IDENTITY CASCADE`,
   );
   await prisma.productVariant.updateMany({ data: { availability: 'UNKNOWN', erpQuantity: null, erpVariantId: null, erpSyncedAt: null } });
   await prisma.product.updateMany({ data: { erpProductId: null, active: true } });

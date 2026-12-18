@@ -93,6 +93,7 @@ export default function PrivacySection() {
           <p>Nós poderemos compartilhar seus Dados Pessoais:</p>
           <ul className="privacy-list">
             <li>Com a(s) empresa(s) parceira(s) que você selecionar ou optar em enviar os seus dados, dúvidas, perguntas etc., bem como com provedores de serviços ou parceiros para gerenciar ou suportar certos aspectos de nossas operações comerciais em nosso nome;</li>
+            <li>Com os serviços que enviam os avisos dos seus pedidos: o seu e-mail ao serviço de envio de e-mails e, somente se você autorizar, o seu telefone ao WhatsApp. Você pode retirar essa autorização a qualquer momento em Minha Conta;</li>
             <li>Com terceiros, com o objetivo de nos ajudar a gerenciar a Loja Virtual; e</li>
             <li>Com terceiros, caso ocorra qualquer reorganização, fusão, venda, joint venture, cessão, transmissão ou transferência de toda ou parte da nossa empresa, ativo ou capital.</li>
           </ul>
@@ -122,7 +123,7 @@ export default function PrivacySection() {
           </p>
 
           <p>
-            Enquanto o pagamento online não estiver disponível, o nome, o endereço de entrega e o resumo do pedido informados no checkout são incluídos na mensagem que você mesmo envia à loja pelo WhatsApp, serviço de terceiros sujeito à sua própria política de privacidade. O site não armazena os dados do endereço de entrega.
+            Os endereços de entrega que você cadastra e os dados dos seus pedidos ficam armazenados na sua conta para processar a compra, a entrega e o atendimento. Quando o pagamento é combinado pelo WhatsApp, a conversa acontece em um serviço de terceiros, sujeito à sua própria política de privacidade.
           </p>
 
           {/* 6 */}

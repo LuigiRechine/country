@@ -12,6 +12,8 @@ interface CommerceRules {
   maxCardInstallments: number;
   paymentMethods: readonly ('pix' | 'card')[];
   productionTimeDays: number | null;
+  /** Horas para pagar um pedido pelo site. Depois disso ele é cancelado sozinho. */
+  paymentDeadlineHours: number;
 }
 
 export const COMMERCE: CommerceRules = {
@@ -30,6 +32,8 @@ export const COMMERCE: CommerceRules = {
   maxCardInstallments: 10,
   paymentMethods: ['pix', 'card'],
   productionTimeDays: null,
+  // Padrão técnico escolhido no desenvolvimento; a loja pode mudar aqui.
+  paymentDeadlineHours: 48,
 };
 
 /** Modalidades de envio oferecidas (Correios). */

@@ -7,6 +7,7 @@ import { prisma } from '@/lib/db/client';
 import { AppError } from '@/lib/errors';
 import type { Prisma } from '@/generated/prisma/client';
 import { cancelOrder, submitOrderToErp, type ErpOutcome } from '@/lib/services/erp-sync-service';
+import { closeOpenPaymentAttempts } from '@/lib/services/online-payment-service';
 
 export const ADMIN_PAGE_SIZE = 20;
 
@@ -79,6 +80,7 @@ export const getAdminOrder = (code: string) =>
       items: { orderBy: { id: 'asc' } },
       payments: { orderBy: { createdAt: 'desc' } },
       events: { orderBy: { createdAt: 'asc' } },
+      notifications: { orderBy: { createdAt: 'asc' }, select: { id: true, channel: true, event: true, status: true, lastError: true, sentAt: true, createdAt: true } },
       erpLogs: { orderBy: { createdAt: 'desc' }, take: 10, select: { id: true, operation: true, outcome: true, message: true, createdAt: true } },
     },
   });
@@ -134,6 +136,12 @@ export async function cancelOrderByAdmin(code: string, reason: string, actor: Ad
   const order = await prisma.order.findUnique({ where: { code }, select: { id: true, status: true, paymentStatus: true, erpStatus: true } });
   if (!order) throw new AppError('ORDER_NOT_FOUND', 'Pedido não encontrado.', 404);
   if (!adminOrderActions(order).canCancel) throw new AppError('CANCELLATION_NOT_ALLOWED', 'Este pedido não pode mais ser cancelado.', 409);
+  // Pedido ainda não pago: encerra a cobrança aberta antes, para o cliente não pagar um pedido cancelado.
+  if (order.status === 'AWAITING_PAYMENT') {
+    const attempts = await closeOpenPaymentAttempts(order.id);
+    if (attempts === 'paid') throw new AppError('ORDER_JUST_PAID', 'O pagamento deste pedido acabou de ser aprovado. Atualize a página e confira antes de cancelar.', 409);
+    if (attempts === 'busy') throw new AppError('PAYMENT_IN_PROGRESS', 'Há um pagamento em andamento ou em análise neste pedido. Tente cancelar de novo em alguns minutos.', 409);
+  }
   const outcome = await cancelOrder(order.id, reason);
   // Quem cancelou fica num evento interno (o cliente vê só o motivo).
   await prisma.orderEvent.create({ data: { orderId: order.id, source: 'SITE', type: 'ADMIN_ORDER_CANCELLED', description: `Cancelado no painel por ${actor.name} (${actor.id}).` } });

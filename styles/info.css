@@ -21,11 +21,6 @@
   font-size: 0.95rem;
 }
 
-.rating {
-  color: var(--color-gold-400);
-  font-size: 1.1rem;
-}
-
 .price-section {
   margin: 10px 0;
 }

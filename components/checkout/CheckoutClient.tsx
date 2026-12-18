@@ -8,6 +8,7 @@ import Footer from '@/components/layout/Footer';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import CheckoutSummary from '@/components/checkout/CheckoutSummary';
 import CheckoutForm from '@/components/checkout/CheckoutForm';
+import CheckoutWhatsAppOptIn from '@/components/checkout/CheckoutWhatsAppOptIn';
 import type { AddressDto } from '@/components/account/AddressForm';
 import { createOrderAction, quoteOrderAction } from '@/app/actions/orders';
 import type { OrderQuote } from '@/lib/services/order-service';
@@ -17,9 +18,17 @@ import '@/styles/checkout.css';
 
 const FORM_ID = 'checkout-form';
 
-export default function CheckoutClient({ userName, addresses, onlinePayment }: { userName: string; addresses: AddressDto[]; onlinePayment: boolean }) {
+export default function CheckoutClient({ userName, addresses, onlinePayment, whatsappInvite }: {
+  userName: string;
+  addresses: AddressDto[];
+  onlinePayment: boolean;
+  /** Telefone atual (ou vazio) para o convite de avisos; null = não convidar. */
+  whatsappInvite: string | null;
+}) {
   const { items: cart, hydrated, clearCart } = useCart();
   const router = useRouter();
+  // Fixado na abertura: depois de ativar, a confirmação continua na tela.
+  const [invitePhone] = useState(whatsappInvite);
   const [addressId, setAddressId] = useState(addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id ?? '');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
   const [installments, setInstallments] = useState(1);
@@ -138,6 +147,7 @@ export default function CheckoutClient({ userName, addresses, onlinePayment }: {
                 onSubmit={handleSubmit}
                 onlinePayment={onlinePayment}
               />
+              {invitePhone !== null && <CheckoutWhatsAppOptIn phone={invitePhone} />}
             </div>
             <div className="checkout-right">
               <CheckoutSummary

@@ -46,7 +46,7 @@ export function sortProducts(products: Product[], sort: SortOption) {
     case 'mais-recentes': return list.sort((a, b) => b.id - a.id);
     case 'maior-desconto': return list.sort((a, b) => discount(b) - discount(a));
     case 'a-z': return list.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-    default: return list.sort((a, b) => bestSeller(b) - bestSeller(a) || b.avaliacao - a.avaliacao);
+    default: return list.sort((a, b) => bestSeller(b) - bestSeller(a) || a.id - b.id);
   }
 }
 

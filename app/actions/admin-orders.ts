@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/dal';
 import { isAppError } from '@/lib/errors';
 import type { ErpOutcome } from '@/lib/services/erp-sync-service';
+import { maintainAfterResponse } from '@/lib/services/maintenance-service';
 import { cancelOrderByAdmin, resendOrderToErp, validateOrder } from '@/lib/services/admin-order-service';
 
 export interface AdminActionState {
@@ -21,6 +22,7 @@ function refresh(code: string) {
   revalidatePath('/painel', 'layout');
   revalidatePath(`/painel/pedidos/${code}`);
   revalidatePath(`/pedidos/${code}`);
+  maintainAfterResponse();
 }
 
 /** Traduz o resultado do envio ao sistema da loja para o lojista. */

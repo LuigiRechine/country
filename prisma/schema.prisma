@@ -126,20 +126,39 @@ enum ErpOperationOutcome {
 // ─── Usuários e autenticação ─────────────────────────────────────────────────
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
+  id              String    @id @default(cuid())
+  name            String
   /// Sempre em minúsculas.
-  email        String   @unique
+  email           String    @unique
   /// Hash scrypt no formato `scrypt$N$r$p$salt$hash`. Nunca a senha.
-  passwordHash String
-  phone        String?
-  role         UserRole @default(CUSTOMER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  passwordHash    String
+  phone           String?
+  /// O cliente autorizou avisos dos pedidos pelo WhatsApp (exigência da Meta e da LGPD).
+  whatsappOptIn   Boolean   @default(false)
+  whatsappOptInAt DateTime?
+  role            UserRole  @default(CUSTOMER)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  addresses Address[]
-  sessions  Session[]
-  orders    Order[]
+  addresses           Address[]
+  sessions            Session[]
+  orders              Order[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+/// Link de redefinição de senha: uso único e prazo curto. Só o hash do token é gravado.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Session {
@@ -363,20 +382,25 @@ model Order {
   erpSyncedAt  DateTime?
   erpLastError String?
 
+  /// Prazo para pagar. Nulo = sem prazo automático (frete a calcular ou pagamento combinado).
+  paymentDueAt DateTime?
+
   cancelledAt  DateTime?
   cancelReason String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  user      User              @relation(fields: [userId], references: [id])
-  address   Address?          @relation(fields: [addressId], references: [id], onDelete: SetNull)
-  items     OrderItem[]
-  payments  Payment[]
-  events    OrderEvent[]
-  movements StockMovement[]
-  erpLogs   ErpOperationLog[]
+  user          User              @relation(fields: [userId], references: [id])
+  address       Address?          @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  items         OrderItem[]
+  payments      Payment[]
+  events        OrderEvent[]
+  movements     StockMovement[]
+  erpLogs       ErpOperationLog[]
+  notifications Notification[]
 
   @@unique([userId, idempotencyKey])
+  @@index([status, paymentDueAt])
   @@index([userId, createdAt])
   @@index([status])
   @@index([paymentStatus])
@@ -494,4 +518,45 @@ model ErpInboundEvent {
   processingError String?
 
   @@index([type, receivedAt])
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  /// Desistiu depois das tentativas (ou erro definitivo).
+  FAILED
+  /// Não enviado de propósito (canal não configurado, aviso que perdeu o sentido).
+  SKIPPED
+}
+
+/// Fila de avisos. Gravada na MESMA transação da mudança do pedido e enviada depois:
+/// uma falha de envio nunca desfaz nem atrasa um pedido ou pagamento.
+model Notification {
+  id                String              @id @default(cuid())
+  orderId           String
+  channel           NotificationChannel
+  /// Ver OrderNoticeEvent em lib/notifications/templates.ts.
+  event             String
+  recipient         String
+  status            NotificationStatus  @default(PENDING)
+  /// Impede o mesmo aviso duas vezes.
+  dedupeKey         String              @unique
+  attempts          Int                 @default(0)
+  nextAttemptAt     DateTime            @default(now())
+  /// Só um código curto, sem dados pessoais.
+  lastError         String?
+  providerMessageId String?
+  sentAt            DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([orderId])
 }

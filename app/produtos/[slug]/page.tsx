@@ -1,7 +1,10 @@
-// app/produtos/[id]/page.tsx
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { STORE } from '@/config/store';
 import { products } from '@/data/products';
+import { mainImage, PLACEHOLDER_IMAGE } from '@/lib/product-image';
+import { productPath, slugify } from '@/lib/slug';
+import { productJsonLd, toJsonLd } from '@/lib/structured-data';
 import ProductImageGallery from '@/components/product/ProductImageGallery';
 import ProductInfo from '@/components/product/ProductInfo';
 import ProductCard from '@/components/products/ProductCard';
@@ -11,16 +14,32 @@ import Footer from '@/components/layout/Footer';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import '@/styles/produtosId.css';
 
-const findProduct = (id: string) => products.find((p) => String(p.id) === id);
+const findProduct = (slug: string) => products.find((p) => slugify(p.nome) === slug);
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const product = findProduct((await params).id);
-  return product ? { title: product.nome, description: product.descricao.slice(0, 160) } : {};
+export const generateStaticParams = () => products.map((p) => ({ slug: slugify(p.nome) }));
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const product = findProduct((await params).slug);
+  if (!product) return {};
+  const description = product.descricao.replace(/\s+/g, ' ').slice(0, 160);
+  const image = mainImage(product.imagens);
+  return {
+    title: product.nome,
+    description,
+    alternates: { canonical: productPath(product) },
+    openGraph: {
+      title: product.nome, description, url: productPath(product), type: 'website', locale: 'pt_BR', siteName: STORE.name,
+      images: [{ url: image === PLACEHOLDER_IMAGE ? '/hero.jpg' : image, alt: product.nome }],
+    },
+  };
 }
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const product = findProduct(id);
+export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  // Endereços antigos (/produtos/1) continuam funcionando.
+  const old = /^\d+$/.test(slug) ? products.find((p) => String(p.id) === slug) : undefined;
+  if (old) permanentRedirect(productPath(old));
+  const product = findProduct(slug);
 
   if (!product) {
     notFound();
@@ -32,6 +51,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className='produto-page'>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(productJsonLd(product)) }} />
       <Navbar />
       <div className="product-detail-page">
         <div className="product-main">

@@ -4,12 +4,13 @@ import { useActionState } from 'react';
 import { changePasswordAction, updateProfileAction } from '@/app/actions/account';
 import { logoutAction } from '@/app/actions/auth';
 import Field from '@/components/auth/Field';
+import WhatsAppOptInField from '@/components/account/WhatsAppOptInField';
 import { formatPhone } from '@/lib/format';
 import type { FormState } from '@/lib/forms';
 
-interface Props { user: { name: string; email: string; phone: string | null } }
+interface Props { user: { name: string; email: string; phone: string | null; whatsappOptIn: boolean }; whatsappNotices: boolean }
 
-export default function ProfileTab({ user }: Props) {
+export default function ProfileTab({ user, whatsappNotices }: Props) {
   const [profile, profileAction, profilePending] = useActionState<FormState, FormData>(updateProfileAction, {});
   const [pwd, pwdAction, pwdPending] = useActionState<FormState, FormData>(changePasswordAction, {});
   const pe = profile.fieldErrors ?? {};
@@ -29,6 +30,7 @@ export default function ProfileTab({ user }: Props) {
         <Field id="phone" label="Telefone" error={pe.phone}>
           <input id="phone" name="phone" type="tel" autoComplete="tel" defaultValue={profile.values?.phone ?? formatPhone(user.phone)} />
         </Field>
+        {whatsappNotices && <WhatsAppOptInField id="whatsappOptIn" defaultChecked={user.whatsappOptIn} />}
         <button type="submit" className="edit-btn" disabled={profilePending}>{profilePending ? 'Salvando...' : 'Salvar alterações'}</button>
       </form>
 

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { route, readJson } from '@/lib/api/http';
 import { outcomeResponse } from '@/lib/services/erp-http';
 import { cancelOrder } from '@/lib/services/erp-sync-service';
+import { sendNoticesAfterResponse } from '@/lib/services/maintenance-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,5 +15,7 @@ const schema = z.object({
 /** POST { orderId | orderCode, reason } : cancela no site e comunica o ERP quando o pedido já está lá. */
 export const POST = route('internal', async (request, { requestId }) => {
   const body = schema.parse(await readJson(request));
-  return outcomeResponse(await cancelOrder((body.orderId ?? body.orderCode)!, body.reason), requestId);
+  const outcome = await cancelOrder((body.orderId ?? body.orderCode)!, body.reason);
+  sendNoticesAfterResponse();
+  return outcomeResponse(outcome, requestId);
 });

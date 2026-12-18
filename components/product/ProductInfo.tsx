@@ -30,7 +30,6 @@ export default function ProductInfo({ product }: Props) {
   const priceCents = toCents(product.preco);
   const shipping = quoteShipping({ subtotalCents: priceCents * quantity, destinationState: cepChecked?.state ?? undefined });
   const production = productionTimeLabel();
-  const fullStars = Math.floor(product.avaliacao);
 
   const handleCep = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,10 +59,6 @@ export default function ProductInfo({ product }: Props) {
 
       <div className="brand-info">
         Marca: <strong>{product.marca}</strong> • Código: {product.id.toString().padStart(6, '0')}
-      </div>
-
-      <div className="rating" aria-label={`${product.avaliacao} de 5 estrelas`}>
-        {'★'.repeat(fullStars)}{'☆'.repeat(5 - fullStars)} {product.avaliacao}
       </div>
 
       {/* Preços */}

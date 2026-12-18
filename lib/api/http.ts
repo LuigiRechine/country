@@ -2,10 +2,11 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { ZodError } from 'zod';
 import { AppError, isAppError } from '@/lib/errors';
 import { env } from '@/lib/env';
+import { reportError } from '@/lib/monitoring';
 import { getErpAdapter } from '@/lib/erp';
 import type { ErpErrorCode } from '@/lib/erp/contracts';
 
-export type AuthKind = 'internal' | 'erp-inbound';
+export type AuthKind = 'internal' | 'erp-inbound' | 'cron';
 
 interface Meta { requestId: string; adapter?: { name: string; mode: string } }
 
@@ -51,7 +52,7 @@ export function route<P extends Record<string, string> = Record<string, never>>(
     const requestId = randomUUID();
     try {
       const e = env();
-      const denied = checkBearer(request, auth === 'internal' ? e.INTERNAL_API_TOKEN : e.ERP_INBOUND_TOKEN, requestId);
+      const denied = checkBearer(request, { internal: e.INTERNAL_API_TOKEN, 'erp-inbound': e.ERP_INBOUND_TOKEN, cron: e.CRON_SECRET }[auth], requestId);
       if (denied) return denied;
       return await handler(request, { params: (await context?.params) as P, requestId });
     } catch (error) {
@@ -60,7 +61,7 @@ export function route<P extends Record<string, string> = Record<string, never>>(
       }
       if (isAppError(error)) return fail(error.status, error.code, error.message, requestId, error.details);
       if (error instanceof SyntaxError) return fail(400, 'INVALID_JSON', 'O corpo da requisição não é um JSON válido.', requestId);
-      console.error(`[api ${requestId}]`, error);
+      await reportError(`api ${requestId}`, error);
       return fail(500, 'INTERNAL_ERROR', 'Erro interno.', requestId);
     }
   };

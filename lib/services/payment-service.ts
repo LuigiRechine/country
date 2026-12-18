@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/db/client';
 import { isUniqueViolation } from '@/lib/db/errors';
+import { lockOrder } from '@/lib/db/locks';
 import { AppError } from '@/lib/errors';
+import { enqueueOrderNotice } from '@/lib/services/notification-service';
 import { PAYMENT_STATUS_LABEL } from '@/lib/order-status';
 import type { Prisma } from '@/generated/prisma/client';
 import type { PaymentMethod, PaymentProvider, PaymentStatus } from '@/generated/prisma/enums';
@@ -74,9 +76,9 @@ export async function applyPaymentUpdate(update: PaymentUpdate): Promise<Payment
   const markEvent = (processingError: string | null) =>
     prisma.paymentWebhookEvent.update({ where: eventKey, data: { processedAt: new Date(), processingError } });
 
-  const order = await prisma.order.findUnique({ where: { code: update.orderCode }, include: { payments: { orderBy: { createdAt: 'desc' } } } });
-  const payment = update.paymentId ? order?.payments.find((p) => p.id === update.paymentId) : order?.payments[0];
-  if (!order || !payment) {
+  const known = await prisma.order.findUnique({ where: { code: update.orderCode }, include: { payments: { orderBy: { createdAt: 'desc' }, select: { id: true } } } });
+  const target = update.paymentId ? known?.payments.find((p) => p.id === update.paymentId) : known?.payments[0];
+  if (!known || !target) {
     await markEvent('ORDER_NOT_FOUND');
     throw new AppError('ORDER_NOT_FOUND', 'Pedido não encontrado para esta notificação.', 404);
   }
@@ -90,17 +92,17 @@ export async function applyPaymentUpdate(update: PaymentUpdate): Promise<Payment
     ...(update.payload !== undefined ? { gatewayPayload: update.payload } : {}),
   };
 
-  if (payment.status === update.status) {
-    await prisma.payment.update({ where: { id: payment.id }, data: paymentData });
-    await markEvent(null);
-    return { duplicate: false, applied: false, reason: 'UNCHANGED' };
-  }
-  if (!canPaymentTransition(payment.status, update.status)) {
-    await markEvent(null);
-    return { duplicate: false, applied: false, reason: 'TRANSITION_NOT_ALLOWED' };
-  }
+  // As decisões usam o pedido relido com a linha travada: um cancelamento simultâneo não se perde.
+  const outcome = await prisma.$transaction(async (tx) => {
+    await lockOrder(tx, known.id);
+    const order = await tx.order.findUniqueOrThrow({ where: { id: known.id }, include: { payments: true } });
+    const payment = order.payments.find((p) => p.id === target.id)!;
+    if (payment.status === update.status) {
+      await tx.payment.update({ where: { id: payment.id }, data: paymentData });
+      return 'UNCHANGED' as const;
+    }
+    if (!canPaymentTransition(payment.status, update.status)) return 'TRANSITION_NOT_ALLOWED' as const;
 
-  await prisma.$transaction(async (tx) => {
     await tx.payment.update({
       where: { id: payment.id },
       data: {
@@ -139,8 +141,11 @@ export async function applyPaymentUpdate(update: PaymentUpdate): Promise<Payment
         data: { orderId: order.id, source: 'PAYMENT', type: 'PAYMENT_REFUNDED', description: 'Pagamento reembolsado. Verifique a situação do pedido.' },
       });
     }
+    if (confirm) await enqueueOrderNotice(tx, order.id, 'PAYMENT_APPROVED');
+    return 'APPLIED' as const;
   });
   await markEvent(null);
+  if (outcome !== 'APPLIED') return { duplicate: false, applied: false, reason: outcome };
   return { duplicate: false, applied: true, status: update.status };
 }
 

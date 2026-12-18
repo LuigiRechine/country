@@ -1,11 +1,9 @@
 import type { PrismaClient } from '@/generated/prisma/client';
+import { slugify } from '@/lib/slug';
 import type { Product } from '@/types/product';
 
 const GENDER = { Masculino: 'MASCULINO', Feminino: 'FEMININO', Unissex: 'UNISSEX' } as const;
 const TAG = { Novo: 'NOVO', Oferta: 'OFERTA', 'Mais Vendido': 'MAIS_VENDIDO' } as const;
-
-export const slugify = (text: string) =>
-  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 export const variantSku = (productId: number, color: string, size: string) =>
   `EC${String(productId).padStart(6, '0')}-${color.replace('#', '').toUpperCase()}-${size}`;
@@ -27,7 +25,7 @@ export async function seedCatalog(prisma: PrismaClient, catalog: Product[]) {
       gender: GENDER[p.genero],
       priceCents: Math.round(p.preco * 100),
       oldPriceCents: p.precoAntigo ? Math.round(p.precoAntigo * 100) : null,
-      rating: p.avaliacao,
+      rating: null, // só haverá nota quando existirem avaliações reais de clientes
       tag: p.destaque ? TAG[p.destaque] : null,
       active: true,
     };

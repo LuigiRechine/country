@@ -3,6 +3,8 @@
 import { z } from 'zod';
 import { getCurrentUser } from '@/lib/auth/dal';
 import { isAppError } from '@/lib/errors';
+import { reportError } from '@/lib/monitoring';
+import { sendNoticesAfterResponse } from '@/lib/services/maintenance-service';
 import {
   cardPaymentSchema, payWithCard, refreshPaymentForUser, startPixPayment, type PaymentPanel,
 } from '@/lib/services/online-payment-service';
@@ -19,10 +21,12 @@ async function run(code: unknown, fn: (userId: string, code: string) => Promise<
   const parsed = orderCode.safeParse(code);
   if (!parsed.success) return { ok: false, code: 'ORDER_NOT_FOUND', error: 'Pedido não encontrado.' };
   try {
-    return { ok: true, panel: await fn(user.id, parsed.data) };
+    const panel = await fn(user.id, parsed.data);
+    if (panel.paymentStatus === 'APPROVED') sendNoticesAfterResponse();
+    return { ok: true, panel };
   } catch (error) {
     if (isAppError(error)) return { ok: false, code: error.code, error: error.message };
-    console.error('[pagamentos] erro inesperado', error instanceof Error ? error.message : 'erro');
+    await reportError('pagamento', error);
     return { ok: false, code: 'INTERNAL_ERROR', error: 'Não foi possível concluir agora. Tente novamente.' };
   }
 }

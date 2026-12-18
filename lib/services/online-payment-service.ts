@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@/lib/db/client';
+import { lockOrder } from '@/lib/db/locks';
 import { AppError } from '@/lib/errors';
 import { env } from '@/lib/env';
 import { COMMERCE } from '@/config/commerce';
@@ -26,7 +27,7 @@ const IN_FLIGHT_WINDOW_MS = 10 * 60_000;
 /** Intervalo mínimo entre consultas disparadas pela tela do pedido. */
 const REFRESH_MIN_INTERVAL_MS = 4_000;
 
-export type IneligibleReason = 'NOT_CONFIGURED' | 'SHIPPING_PENDING' | 'ALREADY_PAID' | 'NOT_AWAITING_PAYMENT' | 'INVALID_TOTAL';
+export type IneligibleReason = 'NOT_CONFIGURED' | 'SHIPPING_PENDING' | 'ALREADY_PAID' | 'NOT_AWAITING_PAYMENT' | 'INVALID_TOTAL' | 'DEADLINE_PASSED';
 
 export interface PixView { qrCode: string | null; qrCodeBase64: string | null; ticketUrl: string | null; expiresAt: string | null }
 
@@ -48,6 +49,7 @@ export function onlinePaymentEligibility(order: OrderWithPayments, gateway: Paym
   if (gateway.info.mode === 'not_configured') return 'NOT_CONFIGURED';
   if (order.paymentStatus === 'APPROVED' || order.payments.some((p) => p.status === 'APPROVED')) return 'ALREADY_PAID';
   if (order.status !== 'AWAITING_PAYMENT') return 'NOT_AWAITING_PAYMENT';
+  if (order.paymentDueAt && order.paymentDueAt.getTime() <= Date.now()) return 'DEADLINE_PASSED';
   if (order.shippingStatus === 'PENDING_QUOTE') return 'SHIPPING_PENDING';
   if (!Number.isInteger(order.totalCents) || order.totalCents <= 0) return 'INVALID_TOTAL';
   return null;
@@ -103,14 +105,12 @@ function assertEligible(order: OrderWithPayments, gateway: PaymentGateway) {
     SHIPPING_PENDING: [409, 'O frete deste pedido ainda será calculado pela loja. Combine o pagamento pelo WhatsApp.'],
     ALREADY_PAID: [409, 'Este pedido já está pago.'],
     NOT_AWAITING_PAYMENT: [409, 'Este pedido não está aguardando pagamento.'],
+    DEADLINE_PASSED: [409, 'O prazo para pagar este pedido terminou. Faça um novo pedido, se ainda quiser os produtos.'],
     INVALID_TOTAL: [409, 'O total deste pedido não permite pagamento online.'],
   };
   const [status, message] = messages[reason];
   throw new AppError(`PAYMENT_${reason}`, message, status);
 }
-
-/** Bloqueia o pedido (linha) durante a reserva da tentativa: evita tentativas simultâneas. */
-const lockOrder = (tx: Prisma.TransactionClient, orderId: string) => tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
 
 // ─── Pix ─────────────────────────────────────────────────────────────────────
 
@@ -342,6 +342,59 @@ export async function refreshPaymentForUser(userId: string, code: string): Promi
     return buildPaymentPanel(await loadOwnedOrder(userId, code));
   }
   return buildPaymentPanel(order);
+}
+
+// ─── Encerramento (prazo vencido ou cancelamento) ────────────────────────────
+
+/**
+ * `closed`: nada mais pode ser pago. `paid`: foi pago. `busy`: em análise ou sem resposta agora.
+ * `review`: retido por divergência, a loja decide. `unreachable`: não há como consultar o gateway.
+ */
+export type CloseAttemptsResult = 'closed' | 'paid' | 'busy' | 'review' | 'unreachable';
+
+/**
+ * Encerra no gateway as cobranças abertas de um pedido, para que um Pix antigo não seja pago
+ * depois do cancelamento. Confere a situação real antes e depois; na dúvida, devolve `busy`.
+ */
+export async function closeOpenPaymentAttempts(orderId: string): Promise<CloseAttemptsResult> {
+  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { payments: true } });
+  if (order.payments.some((p) => p.status === 'APPROVED')) return 'paid';
+  const open = order.payments.filter((p) => p.provider === PROVIDER && (p.status === 'PENDING' || p.status === 'IN_PROCESS'));
+  const gateway = getPaymentGateway();
+  let busy = false;
+  let unreachable = false;
+  for (const attempt of open) {
+    if (!attempt.gatewayTransactionId) {
+      // Nunca houve resposta do gateway. Recente: pode estar em andamento. Antiga: sem cobrança
+      // conhecida (se for paga mesmo assim, vira o alerta de pagamento em pedido cancelado).
+      if (Date.now() - attempt.createdAt.getTime() < IN_FLIGHT_WINDOW_MS) busy = true;
+      else await prisma.payment.updateMany({ where: { id: attempt.id, status: 'PENDING', gatewayTransactionId: null }, data: { status: 'CANCELLED', failureReason: 'GATEWAY_NO_ANSWER' } });
+      continue;
+    }
+    const current = await gateway.getOrder(attempt.gatewayTransactionId);
+    if (!current.ok) {
+      // O gateway não conhece essa cobrança: não há o que pagar.
+      if (current.code === 'NOT_FOUND') await prisma.payment.updateMany({ where: { id: attempt.id, status: { in: ['PENDING', 'IN_PROCESS'] } }, data: { status: 'CANCELLED', failureReason: 'GATEWAY_NOT_FOUND' } });
+      else if (current.retryable) busy = true;
+      else unreachable = true;
+      continue;
+    }
+    await applyGatewayOrder(current.data, 'order.close');
+    const before = mapGatewayOrderStatus(current.data);
+    if (before.kind !== 'status' || before.status !== 'PENDING') continue;
+    const cancelled = await gateway.cancelOrder(attempt.gatewayTransactionId, `cancel-${attempt.id}`);
+    // Pode ter sido paga neste instante: o que vale é consultar de novo.
+    const final = cancelled.ok ? cancelled : await gateway.getOrder(attempt.gatewayTransactionId);
+    if (final.ok) await applyGatewayOrder(final.data, 'order.close');
+    else busy = true;
+  }
+  if (open.length === 0) return 'closed';
+  const statuses = await prisma.payment.findMany({ where: { orderId, provider: PROVIDER }, select: { status: true, failureReason: true } });
+  if (statuses.some((p) => p.status === 'APPROVED')) return 'paid';
+  const stillOpen = statuses.filter((p) => p.status === 'PENDING' || p.status === 'IN_PROCESS');
+  if (stillOpen.some((p) => p.failureReason?.startsWith('DIVERGENCE'))) return 'review';
+  if (unreachable) return 'unreachable';
+  return busy || stillOpen.length > 0 ? 'busy' : 'closed';
 }
 
 // ─── Notificações (webhook) ──────────────────────────────────────────────────
