@@ -19,7 +19,6 @@ const footerData = {
   ].filter((rede): rede is { nome: string; href: string; icone: string } => rede.href !== null),
   institucional: [
     { label: 'Sobre Nós', href: '/#sobre' },
-    { label: 'Nossa História', href: '/#sobre' },
     { label: 'Contato', href: '/contato' },
     { label: 'Política de Privacidade', href: '/privacidade' },
     { label: 'Trocas e Devoluções', href: '/trocas-e-devolucoes' },
