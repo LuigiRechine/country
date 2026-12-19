@@ -2,7 +2,7 @@
 
 Loja virtual de roupas, acessórios e produtos country (Next.js 16, React 19, TypeScript, Tailwind CSS 4).
 
-Requer Node.js 22.12 ou superior.
+Usa Node.js 24 na hospedagem e no CI (mínimo para desenvolver: 22.12).
 
 Requer também um PostgreSQL (há um `docker-compose.yml`).
 
@@ -21,6 +21,8 @@ npm run typecheck
 npm test                 # unitários; os de banco rodam se TEST_DATABASE_URL estiver definida
 npm run build
 ```
+
+Publicação: [docs/publicacao.md](docs/publicacao.md). Avisos por e-mail e WhatsApp: [docs/avisos.md](docs/avisos.md).
 
 Detalhes de banco, autenticação, pedidos, CEP, frete e integração com o ERP: [PROJECT_STATUS.md](PROJECT_STATUS.md).
 

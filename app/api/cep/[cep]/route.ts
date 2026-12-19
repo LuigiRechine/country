@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isAppError } from '@/lib/errors';
 import { lookupCep } from '@/lib/cep/service';
+import { ipFromHeaders } from '@/lib/auth/request';
 import { lockedSeconds, registerFailure, throttleKey, CEP_BY_IP } from '@/lib/auth/throttle';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export async function GET(request: Request, context: { params: Promise<{ cep: st
 
   // Limite por IP. Se o banco do limitador falhar, a consulta segue (a falha não bloqueia o cliente).
   try {
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
+    const ip = ipFromHeaders(request.headers);
     const key = throttleKey('cep:ip', ip);
     const wait = await lockedSeconds(key);
     if (wait) {
