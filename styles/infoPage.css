@@ -30,4 +30,11 @@
   font-weight: 700;
 }
 .info-page-cta:hover { background: var(--color-gold-500); color: var(--color-brown-900); }
-
+.info-page-card h2 {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: 1.3;
+  color: var(--color-brown-900);
+  margin: 32px 0 12px;
+}
+.info-page-card p.info-page-updated { margin: 24px 0 0; font-size: var(--text-sm); color: var(--color-brown-500); }

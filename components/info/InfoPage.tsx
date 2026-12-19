@@ -4,7 +4,7 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import { whatsappUrl } from '@/lib/whatsapp';
 import '@/styles/infoPage.css';
 
-export default function InfoPage({ title, children }: { title: string; children: React.ReactNode }) {
+export default function InfoPage({ title, updatedAt, children }: { title: string; updatedAt?: string; children: React.ReactNode }) {
   return (
     <>
       <Navbar />
@@ -15,6 +15,7 @@ export default function InfoPage({ title, children }: { title: string; children:
           <a className="info-page-cta" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
             Falar pelo WhatsApp
           </a>
+          {updatedAt && <p className="info-page-updated">Última atualização: {updatedAt}</p>}
         </div>
       </main>
       <Footer />

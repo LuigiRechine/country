@@ -39,13 +39,13 @@ Mercado Pago, Correios, e-mail e WhatsApp entram depois, com os nomes do `.env.e
 
 ## 4. Domínio
 
-1. Na Vercel, em **Settings → Domains**, adicione `estacaocountry.com.br` e aceite também o `www`.
-2. Deixe o `www` como principal e o endereço sem `www` redirecionando para ele.
-3. Escolha a opção de usar os servidores DNS da Vercel (**Vercel DNS**).
-4. No Registro.br, abra o domínio → **Alterar servidores DNS** e informe os dois que a Vercel mostrar (normalmente `ns1.vercel-dns.com` e `ns2.vercel-dns.com`).
-5. Aguarde: pode levar algumas horas. Depois crie `SITE_URL` e faça outro Redeploy.
+1. Na Vercel, em **Settings → Domains**, adicione `estacaocountry.com.br` e `www.estacaocountry.com.br`, com o `www` como principal e o outro redirecionando para ele.
+2. No Registro.br, na parte de **DNS** do domínio, abra **Configurar endereçamento → Modo avançado** e crie os dois registros que a Vercel mostrar:
+   - sem `www` (nome vazio): tipo **A**
+   - `www`: tipo **CNAME**
+3. Aguarde: pode levar algumas horas. Quando `https://www.estacaocountry.com.br` abrir, crie `SITE_URL` e faça outro Redeploy.
 
-Assim a Vercel cria os registros do site sozinha. Os registros do e-mail (Resend) serão adicionados depois, na própria Vercel.
+Não troque os servidores DNS pelos da Vercel: ela não tem zona criada para este domínio. Os registros do e-mail (Resend) também serão criados no Registro.br.
 
 ## 5. Conta do lojista no painel
 
